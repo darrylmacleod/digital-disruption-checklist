@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Disruption Checklist: Interactive Companion</title>
+<meta name="description" content="An offline, interactive companion to the Government of Canada's Digital Disruption Checklist, with expanded, sourced guidance for every item.">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1b1f24; --muted:#5b6470; --line:#dde1e6;
+  --accent:#1d4e89; --accent-ink:#ffffff; --accent-soft:#e7eef8; --lime:#8dc63f;
+  --ok:#1f7a3a; --ok-soft:#e5f4ea; --warn:#8a5a00; --warn-soft:#fff4dc; --bad:#a1261b; --bad-soft:#fde9e7;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#12161b; --panel:#1a2027; --ink:#e7ebef; --muted:#9aa5b1; --line:#2c343e;
+    --accent:#7fb0ea; --accent-ink:#0f1720; --accent-soft:#1c2a3b; --ok:#6fcf8e; --ok-soft:#173022;
+    --warn:#f0c065; --warn-soft:#33290f; --bad:#ff8a7f; --bad-soft:#3a1d1a; --shadow:none; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;background:var(--panel);padding:8px 12px;z-index:99;border-radius:8px}
+header.top{background:var(--panel);border-bottom:4px solid var(--lime)}
+header.top .wrap{padding-top:20px;padding-bottom:16px}
+.kicker{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-weight:500;font-size:clamp(1.6rem,4vw,2.3rem);margin:.15em 0 .3em;color:var(--accent)}
+.intro{margin:0 0 12px;max-width:62ch}
+.disclaimer{font-size:.85rem;color:var(--muted);margin:0}
+.dash{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:16px 0 0}
+@media (max-width:760px){.dash{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.progress-row{display:flex;align-items:center;gap:14px}
+.ring{width:72px;height:72px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:var(--line)} .ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{font:600 16px var(--font);fill:var(--ink)}
+.minibars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin-top:10px;font-size:.8rem}
+.minibar a{color:var(--ink);text-decoration:none;display:block}
+.minibar .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:2px}
+.minibar .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.review h2{font-size:1rem;margin:0 0 6px}
+.review .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.warn{background:var(--warn-soft);color:var(--warn)} .badge.bad{background:var(--bad-soft);color:var(--bad)}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+nav.tabs button{border:0;background:none;color:var(--muted);font:600 .95rem var(--font);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:18px 0 60px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{flex:1 1 220px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font:500 .9rem var(--font);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+label.toggle{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer}
+section.sec{margin:0 0 22px}
+.sec-head{display:flex;align-items:baseline;gap:10px;justify-content:space-between;flex-wrap:wrap;border-left:6px solid var(--lime);padding:2px 0 2px 10px;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:1.25rem;color:var(--accent)}
+.sec-count{font-size:.85rem;color:var(--muted)}
+.sec-lead{margin:0 0 10px;color:var(--muted);font-size:.95rem}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 8px;box-shadow:var(--shadow)}
+.item.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.item-main{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.item-main input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--ok);cursor:pointer}
+.item-text{flex:1;min-width:0}
+.item-text label{cursor:pointer;font-weight:500}
+.item.done .item-text>label{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);color:var(--muted)}
+.subs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.subs li{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.subs input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.subs-note{font-size:.78rem;color:var(--muted);margin:6px 0 0;font-style:italic}
+.more{border:0;background:none;color:var(--accent);font:600 .85rem var(--font);cursor:pointer;padding:4px 0;margin-top:6px;display:flex;align-items:center;gap:8px}
+.more .chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;display:inline-block}
+.more[aria-expanded="true"] .chev{transform:rotate(45deg)}
+.details{border-top:1px dashed var(--line);padding:12px 16px 14px 48px;display:none}
+.details.open{display:block}
+.details h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+.details h3:first-child{margin-top:0}
+.details p{margin:0}
+.details ol,.details ul{margin:0;padding-left:20px}
+.details li{margin:3px 0}
+.details .tips li::marker{content:"💡 "}
+.details .src{font-size:.82rem}
+.details textarea{width:100%;min-height:60px;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.92rem;resize:vertical}
+.notes-hint{font-size:.78rem;color:var(--muted)}
+.has-note{font-size:.75rem;color:var(--muted);margin-left:6px}
+mark{background:#ffe27a;color:#000;border-radius:2px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.tabpanel[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+.during{counter-reset:d;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.during .card h3{margin:0 0 4px;font-size:1.02rem;color:var(--accent)}
+.during .card h3::before{counter-increment:d;content:counter(d) ". "}
+.during .card p{margin:0}
+.callout{border-left:5px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:.93rem}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.plan fieldset{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px 16px 14px;margin:0 0 14px}
+.plan legend{font-weight:700;color:var(--accent);padding:0 6px}
+.plan .hint{font-size:.85rem;color:var(--muted);margin:0 0 8px}
+.plan label.f{display:block;font-size:.85rem;font-weight:600;margin:6px 0 2px}
+.plan input[type=text],.plan input[type=tel],.plan textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.plan textarea{min-height:70px;resize:vertical}
+table.rows{width:100%;border-collapse:collapse}
+table.rows th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:4px}
+table.rows td{padding:3px 4px;vertical-align:top}
+table.rows input{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:.93rem}
+table.rows td.x{width:36px}
+.iconbtn{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.iconbtn:hover{color:var(--bad)}
+.contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.contacts .card h3{margin:0 0 2px;font-size:1rem}
+.contacts .num{font-size:1.15rem;font-weight:700;color:var(--accent)}
+.contacts .note{font-size:.88rem;color:var(--muted);margin:4px 0 0}
+.srclist li{margin:4px 0;font-size:.92rem;word-break:break-word}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding:16px 0 40px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.print-only{display:none}
+/* ---------- Print ---------- */
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444;--line:#bbb;--accent:#1d4e89}
+  body{font-size:11pt}
+  nav.tabs,.toolbar,.more,.no-print,.toast,.review .btn,.review select,.review label{display:none!important}
+  .print-only{display:block}
+  header.top{border-bottom:3px solid #8dc63f}
+  .card,.item{box-shadow:none;break-inside:avoid}
+  .item.done .item-text>label{text-decoration:none;color:#000}
+  .details{display:none!important}
+  body.print-details .details{display:block!important;padding-left:40px}
+  body.print-details .details textarea{display:none}
+  body.print-details .details .note-print{display:block}
+  .tabpanel{display:none!important}
+  body.print-checklist #tab-checklist, body.print-details #tab-checklist{display:block!important}
+  body.print-plan #tab-plan{display:block!important}
+  body.print-plan header.top .dash, body.print-plan header.top .intro{display:none}
+  body.print-plan .plan input,body.print-plan .plan textarea{border:0;border-bottom:1px solid #888;border-radius:0;padding:2px 0}
+  body.print-plan table.rows td.x,body.print-plan table.rows th.x{display:none}
+  .item[hidden],section.sec[hidden]{display:block!important}
+  a{color:#000;text-decoration:none}
+  .src a::after{content:" (" attr(href) ")";font-size:8pt;color:#444}
+  section.sec{break-inside:auto}
+  body.print-details .item{break-inside:auto}
+  body.print-details .item-main{break-after:avoid}
+  ::placeholder{color:transparent!important}
+  .sec-head{break-after:avoid}
+}
+.note-print{display:none;white-space:pre-wrap;font-size:.9rem;border-left:3px solid var(--line);padding-left:8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Interactive companion · works offline</p>
+    <h1>Digital Disruption Checklist</h1>
+    <p class="intro">You may not be able to prevent a digital disruption, but you can prepare for one. Use this simple checklist to help your household prepare for disruptions to banking, communications, utilities and other essential services.</p>
+    <p class="disclaimer">Unofficial companion built from the Government of Canada's <a href="https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" rel="noopener" target="_blank">Digital Disruption Checklist</a> (Canadian Centre for Cyber Security, December 2026). Each item keeps the checklist's exact wording; the expanded guidance comes from the official sources cited under each item. Not affiliated with or endorsed by the Government of Canada.</p>
+    <div class="dash">
+      <div class="card" aria-label="Progress">
+        <div class="progress-row">
+          <svg class="ring" viewBox="0 0 80 80" role="img" aria-labelledby="ringlabel">
+            <title id="ringlabel">Overall progress</title>
+            <circle class="bgc" cx="40" cy="40" r="34"/>
+            <circle class="fg" id="ringfg" cx="40" cy="40" r="34" transform="rotate(-90 40 40)"/>
+            <text id="ringtxt" x="40" y="46" text-anchor="middle">0%</text>
+          </svg>
+          <div>
+            <strong id="progtxt">0 of 0 items complete</strong>
+            <div class="disclaimer" id="progsub">Your progress is saved in this browser on this device.</div>
+          </div>
+        </div>
+        <div class="minibars" id="minibars"></div>
+      </div>
+      <div class="card review">
+        <h2>Plan review</h2>
+        <div class="row">Last reviewed: <strong id="lastrev">never</strong> <span id="revbadge"></span></div>
+        <div class="row" style="margin-top:8px">
+          <label for="revint">Review every</label>
+          <select id="revint" class="btn">
+            <option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
+          </select>
+          <button class="btn primary" id="markrev" type="button">Mark reviewed today</button>
+        </div>
+        <p class="disclaimer" style="margin-top:8px">The checklist says to review "regularly" without fixing an interval; pick what suits your household. Canada.ca advises replacing kit items that can expire at least once a year.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="t-checklist" aria-controls="tab-checklist" aria-selected="true">Checklist</button>
+    <button role="tab" id="t-during" aria-controls="tab-during" aria-selected="false">During a disruption</button>
+    <button role="tab" id="t-plan" aria-controls="tab-plan" aria-selected="false">My plan</button>
+    <button role="tab" id="t-contacts" aria-controls="tab-contacts" aria-selected="false">Contacts &amp; sources</button>
+    <button role="tab" id="t-data" aria-controls="tab-data" aria-selected="false">Save, print &amp; privacy</button>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <!-- CHECKLIST -->
+  <div class="tabpanel" id="tab-checklist" role="tabpanel" aria-labelledby="t-checklist">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search items and guidance…" aria-label="Search checklist">
+      <label class="toggle"><input type="checkbox" id="hideDone"> Hide completed</label>
+      <button class="btn" type="button" id="expandAll">Expand all</button>
+      <button class="btn" type="button" id="collapseAll">Collapse all</button>
+      <button class="btn" type="button" id="printChecklist">Print</button>
+    </div>
+    <div id="sections"></div>
+    <p class="empty" id="noresults" hidden>No items match your search.</p>
+  </div>
+
+  <!-- DURING -->
+  <div class="tabpanel" id="tab-during" role="tabpanel" aria-labelledby="t-during" hidden>
+    <div class="callout">This quick reference summarizes the Cyber Centre's "What to do during a disruption" advice from <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" target="_blank" rel="noopener">Preparing for a digital disruption (ITSAP.10.009)</a>. In an emergency, call 911.</div>
+    <div class="during" id="during"></div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="tabpanel plan" id="tab-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+    <div class="callout"><strong>Privacy:</strong> what you type here is saved only in this browser on this device, and it is not encrypted. <strong>Do not enter passwords, PINs, full account or card numbers, MFA codes or your family safe word.</strong> Print the plan and keep the paper copy with your records.</div>
+    <div class="toolbar no-print"><button class="btn primary" type="button" id="printPlan">Print my plan</button></div>
+    <p class="print-only"><strong>Household digital disruption plan</strong> · printed <span class="pdate"></span></p>
+    <div id="planForm"></div>
+  </div>
+
+  <!-- CONTACTS -->
+  <div class="tabpanel" id="tab-contacts" role="tabpanel" aria-labelledby="t-contacts" hidden>
+    <div class="callout info">Numbers and hours were checked against the official pages listed below on 18 December 2026. Confirm them on the official site before you rely on them, because they can change.</div>
+    <div class="contacts" id="contacts"></div>
+    <h2 style="margin-top:28px;font-size:1.15rem">Sources</h2>
+    <ol class="srclist" id="srclist"></ol>
+  </div>
+
+  <!-- DATA -->
+  <div class="tabpanel" id="tab-data" role="tabpanel" aria-labelledby="t-data" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.1rem">Back up or move your progress</h2>
+        <p>Your checks, notes, plan and review date are saved automatically in this browser (local storage). Export a file to keep a copy or move it to another device.</p>
+        <p><button class="btn primary" type="button" id="exportBtn">Export (.json)</button>
+           <button class="btn" type="button" id="importBtn">Import…</button>
+           <input type="file" id="importFile" accept="application/json,.json" hidden></p>
+        <p class="disclaimer">The export file contains your notes and plan in plain text. Store it as carefully as the paper copy.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.1rem">Print</h2>
+        <p><button class="btn" type="button" id="printC2">Checklist only</button>
+           <button class="btn" type="button" id="printD2">Checklist with full guidance</button>
+           <button class="btn" type="button" id="printP2">My plan</button></p>
+        <p class="disclaimer">Printing with full guidance includes your notes and source links.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.1rem">Privacy</h2>
+        <ul style="padding-left:18px;margin:0">
+          <li>This app makes no network requests. Nothing you enter leaves your device.</li>
+          <li>Data is stored unencrypted in this browser. Anyone using this browser profile can read it.</li>
+          <li>Clearing site data or browsing history may erase it, so export a copy.</li>
+          <li>Never store passwords, PINs, MFA codes, full account numbers or your safe word here.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.1rem">Start over</h2>
+        <p>Remove all checks, notes, plan entries and the review date from this browser.</p>
+        <p><button class="btn danger" type="button" id="resetBtn">Reset everything…</button></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Based on the <a href="https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" target="_blank" rel="noopener">Digital Disruption Checklist</a> and <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" target="_blank" rel="noopener">Preparing for a digital disruption (ITSAP.10.009)</a> from the Canadian Centre for Cyber Security. Guidance last verified 18 December 2026. This is general information, not professional advice. <span style="display:block;margin-top:6px">Simple actions taken today can help your household remain safe, informed and resilient during a digital disruption.</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Sources (all checked on 2026-12-18) ---------- */
+const SOURCES = {
+  ddc:   { t: "Digital Disruption Checklist (PDF), Government of Canada / Canadian Centre for Cyber Security", u: "https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" },
+  dd:    { t: "Preparing for a digital disruption (ITSAP.10.009)", u: "https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" },
+  pass:  { t: "Best practices for passphrases and passwords (ITSAP.30.032)", u: "https://www.cyber.gc.ca/en/guidance/best-practices-passphrases-and-passwords-itsap30032" },
+  pm:    { t: "Password managers: Security tips (ITSAP.30.025)", u: "https://www.cyber.gc.ca/en/guidance/password-managers-security-itsap30025" },
+  mfa:   { t: "Secure your accounts and devices with multi-factor authentication (ITSAP.30.030)", u: "https://www.cyber.gc.ca/en/guidance/secure-your-accounts-and-devices-multi-factor-authentication-itsap30030" },
+  upd:   { t: "How updates secure your device (ITSAP.10.096)", u: "https://www.cyber.gc.ca/en/guidance/how-updates-secure-your-device-itsap10096" },
+  bak:   { t: "Tips for backing up your information (ITSAP.40.002)", u: "https://www.cyber.gc.ca/en/guidance/tips-backing-your-information-itsap40002" },
+  idt:   { t: "Protecting yourself from identity theft online (ITSAP.00.033)", u: "https://www.cyber.gc.ca/en/guidance/protecting-yourself-identity-theft-online-itsap00033" },
+  phish: { t: "Don't take the bait: Recognize and avoid phishing attacks (ITSAP.00.101)", u: "https://www.cyber.gc.ca/en/guidance/dont-take-bait-recognize-and-avoid-phishing-attacks" },
+  vish:  { t: "What is voice phishing (vishing)? (ITSAP.00.102)", u: "https://www.cyber.gc.ca/en/what-voice-phishing-vishing-itsap00102" },
+  mdm:   { t: "How to identify misinformation, disinformation, and malinformation (ITSAP.00.300)", u: "https://www.cyber.gc.ca/en/guidance/how-identify-misinformation-disinformation-and-malinformation-itsap00300" },
+  genai: { t: "Generative artificial intelligence (ITSAP.00.041)", u: "https://www.cyber.gc.ca/en/guidance/generative-artificial-intelligence-ai-itsap00041" },
+  cafc:  { t: "Canadian Anti-Fraud Centre: Report fraud and cybercrime", u: "https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm" },
+  cafcv: { t: "Canadian Anti-Fraud Centre: What to do if you're a victim of fraud", u: "https://antifraudcentre-centreantifraude.ca/scams-fraudes/victim-victime-eng.htm" },
+  rcf:   { t: "Report Cybercrime and Fraud (online reporting system)", u: "https://reportcyberandfraud.canada.ca/" },
+  cccs:  { t: "Canadian Centre for Cyber Security: Report a cyber incident", u: "https://www.cyber.gc.ca/en/incident-management" },
+  cccsc: { t: "Canadian Centre for Cyber Security: Contact us", u: "https://www.cyber.gc.ca/en/contact-us" },
+  kit:   { t: "Emergency kits (Canada.ca / Get Prepared)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/emergency-kits.html" },
+  prep:  { t: "Emergency preparedness (Canada.ca)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness.html" },
+  spam:  { t: "Reporting spam text messages to 7726 (Get Cyber Safe)", u: "https://getcybersafe.gc.ca/en/blogs/reporting-spam-text-messages-7726" },
+  alert: { t: "Alert Ready: emergency alerting system (Canada.ca)", u: "https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/alert-ready-emergency-system.html" }
+};
+
+/* ---------- Checklist ----------
+   "text" and "subs" are the checklist's own wording, unchanged.
+   Everything in why / how / tips is the expanded guidance. */
+const SECTIONS = [
+{
+  id: "tech", title: "Protect Your Technology", icon: "🔐",
+  lead: "Strong accounts and recoverable data are what let you get back on your feet when services fail, and they keep attackers from exploiting the confusion.",
+  items: [
+  {
+    id: "tech1", text: "Use strong, unique passphrases for important accounts.",
+    why: "If one service is breached, a reused password lets attackers walk into every other account that shares it. Disruptions are also a favourite time for attackers, because people are rushed and distracted.",
+    how: [
+      "Make each passphrase <b>at least 4 words and 15 characters</b>, as the Cyber Centre recommends. Random, unrelated words work best (the Cyber Centre's own example is <i>Closet lamp Bathroom Mug</i>; don't use that one).",
+      "Use a <b>different</b> passphrase for every account. Changing one character between sites does not count as unique.",
+      "If a site won't accept a passphrase, use a password of <b>at least 12 characters</b> mixing upper- and lowercase letters, numbers and special characters.",
+      "For PINs and device passcodes, use <b>at least 4 random digits</b> (no birthdays, no 1234).",
+      "Start with the accounts that unlock everything else: your <b>email</b> (it resets every other password), <b>banking</b>, <b>government accounts</b>, your <b>mobile carrier</b>, and your <b>password manager</b>."
+    ],
+    tips: [
+      "Avoid words anyone could find about you: names of pets, children, teams or streets.",
+      "Change a passphrase right away if a service tells you it was in a breach."
+    ],
+    src: ["pass", "dd"]
+  },
+  {
+    id: "tech2", text: "Use a password manager to securely store passwords.",
+    why: "Nobody can remember dozens of unique passphrases. A password manager generates and remembers them, so reuse stops being tempting.",
+    how: [
+      "Prefer a <b>stand-alone</b> password manager (installed or cloud-based). The Cyber Centre says these tend to be more secure than the ones built into browsers.",
+      "Look for: multi-factor authentication support, <b>zero-knowledge architecture</b> (the vendor cannot read your vault), breach notifications, and alerts for weak or reused passwords.",
+      "Protect it with a <b>master passphrase of at least 4 words and 15 characters</b>, and turn on MFA for the manager itself.",
+      "Make a <b>recovery plan</b>: know how you'd get back in if your computer fails. Store recovery codes somewhere secure, such as a locked safe.",
+      "Before a disruption, <b>turn off Wi-Fi and mobile data and confirm the vault still opens offline</b>, including its recovery passwords (Cyber Centre, ITSAP.10.009).",
+      "Keep the password manager (and your browser, if you use a browser-based one) updated."
+    ],
+    tips: [
+      "<b>Important nuance:</b> the Cyber Centre's password-manager guidance (ITSAP.30.025) advises <b>not</b> storing passwords for your most sensitive accounts, such as <b>banking and email</b>, because a compromised vault exposes everything at once. Weigh each account before you store it.",
+      "If you must write down the master passphrase, store it securely (for example, in a locked safe) and limit who can reach it."
+    ],
+    src: ["pm", "pass", "dd"]
+  },
+  {
+    id: "tech3", text: "Enable multi-factor authentication (MFA) for email, banking and other critical accounts.",
+    why: "With MFA, a stolen password alone is not enough to get into your account. Passwords are the factor that is most easily compromised.",
+    how: [
+      "Turn MFA on in each account's security settings, starting with email, banking, government accounts and your password manager.",
+      "MFA combines two or more of: <b>something you know</b> (passphrase, PIN), <b>something you have</b> (authenticator app, text-message code, USB security key) and <b>something you are</b> (fingerprint, face).",
+      "Where it is offered, choose a <b>phishing-resistant</b> option such as a FIDO security key or passkey. The Cyber Centre strongly recommends FIDO-based methods.",
+      "Save each account's <b>recovery (backup) codes</b> and keep a printed copy in a secure place. Confirm you can still sign in when the network is down.",
+      "Set up a second MFA method or a spare security key so losing one phone doesn't lock you out."
+    ],
+    tips: [
+      "If your only second factor is a text message, it may not arrive during a mobile outage. An authenticator app or security key works without a cell signal (the app only needs the phone's clock).",
+      "No legitimate person needs your MFA code. See the scams section."
+    ],
+    src: ["mfa", "dd", "idt"]
+  },
+  {
+    id: "tech4", text: "Turn on automatic updates for computers, phones and other connected devices.",
+    why: "Updates close the security holes attackers use. Automatic updates protect you as soon as a fix is released, without you having to remember.",
+    how: [
+      "<b>Windows:</b> Settings → Windows Update. <b>macOS:</b> System Settings → General → Software Update → Automatic updates. <b>iPhone/iPad:</b> Settings → General → Software Update → Automatic Updates. <b>Android:</b> Settings → System (or Software update). Menu names vary by version and manufacturer.",
+      "Turn on automatic updates for apps in the App Store or Google Play as well.",
+      "Don't forget connected devices: your <b>router</b>, cameras, voice assistants, smart locks, thermostats and appliances. Update their firmware and, where possible, enable auto-update.",
+      "On home devices, <b>change default passwords</b>, turn on MFA where available, and disable remote or Wi-Fi access the device doesn't need (Cyber Centre, ITSAP.10.009).",
+      "Apply security patches <b>as soon as possible</b> when a vendor releases them."
+    ],
+    tips: [
+      "<b>Replace devices</b> once the manufacturer stops providing software support. They will never be patched again.",
+      "Only install updates from official channels (built-in updater or official app store), never from a link in a message."
+    ],
+    src: ["upd", "dd"]
+  },
+  {
+    id: "tech5", text: "Back up important files regularly and test that backups can be restored.",
+    why: "Ransomware, device failure, fire or a forced factory reset can all wipe your data. A backup that has never been restored is only a hope.",
+    how: [
+      "Decide what matters: photos, tax and legal documents, scans of IDs, medical records, contacts, and password-manager exports or recovery codes (encrypted).",
+      "Follow the <b>3-2-1 rule</b>: <b>3</b> copies (the original plus 2 backups), on <b>2</b> different types of media, with <b>1</b> copy stored off site.",
+      "Do a <b>full backup periodically (weekly or monthly)</b> and always <b>before a major upgrade</b>.",
+      "Protect any cloud backup with a strong passphrase and MFA.",
+      "<b>Test the restore</b>: pick a few files, restore them to a different folder, and open them. Do this routinely, not just once."
+    ],
+    tips: [
+      "Set a calendar reminder for backups and restore tests.",
+      "Know where your cloud provider stores your data if keeping it in Canada matters to you."
+    ],
+    src: ["bak", "dd"]
+  },
+  {
+    id: "tech6", text: "Keep an encrypted backup of important information on an external drive stored offline.",
+    why: "A drive that stays unplugged can't be reached by ransomware or an attacker on your network. Encryption means a lost or stolen drive doesn't expose your information.",
+    how: [
+      "Use a dedicated external drive or USB key for this backup.",
+      "Encrypt it. Examples: <b>BitLocker To Go</b> (Windows Pro, Enterprise and Education editions), or on a Mac, Finder → right-click the drive → <i>Encrypt</i> (or Disk Utility). Many backup programs can also encrypt their backup files.",
+      "Copy your important files, check that they open, then <b>disconnect the drive</b>. Plug it in only to update the backup.",
+      "Store it somewhere safe, ideally away from your computer (fire or flood shouldn't destroy both).",
+      "Record the drive's encryption passphrase securely and separately. Without it the backup is unreadable, including to you."
+    ],
+    tips: [
+      "Refresh this backup on a schedule, for example whenever you do your full backup.",
+      "Wipe or destroy old drives properly before you discard them."
+    ],
+    src: ["bak", "dd"]
+  },
+  {
+    id: "tech7", text: "Keep security features such as MFA, encryption and device locks enabled during a disruption.",
+    why: "When things stop working, it is tempting to switch protections off to get online. Attackers count on this, and may even pose as support staff asking you to do it.",
+    how: [
+      "<b>Don't weaken security to get connected.</b> Treat any request to lower your settings, disable MFA or turn off antivirus as suspicious.",
+      "Don't plug in unknown USB drives or install unverified software or \"fixes\".",
+      "Avoid changing settings or resetting devices <b>unless your provider instructs you to</b> through an official channel.",
+      "Keep your phone and computer screen locks on, especially in shelters or shared spaces."
+    ],
+    tips: [
+      "Only factory-reset a device if it may be compromised, then restore from a recent backup."
+    ],
+    src: ["dd"]
+  }
+  ]
+},
+{
+  id: "fin", title: "Prepare Your Finances", icon: "💳",
+  lead: "Card terminals, banking apps and e-transfers all depend on networks and power. Plan for a few days when they might not work.",
+  items: [
+  {
+    id: "fin1", text: "Maintain more than one payment option, such as debit, credit and cash.",
+    why: "One payment network or one bank can go down while others keep working.",
+    how: [
+      "Carry at least one debit card, one credit card and some cash.",
+      "Consider an account at a <b>different bank or credit union</b>, as the Cyber Centre suggests, so one institution's outage doesn't cut you off.",
+      "Know your daily withdrawal and spending limits, and how to raise them if needed.",
+      "Find out whether the stores you rely on (groceries, pharmacy, fuel) can take payment offline."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "fin2", text: "Keep a small amount of emergency cash in small bills.",
+    why: "When terminals and ATMs are down, cash may be the only way to pay, and stores may be unable to make change.",
+    how: [
+      "Keep small denominations (for example $5, $10 and $20 bills) and some coins.",
+      "Canada's emergency-kit guidance suggests cash for basic needs for <b>a few weeks</b>, if possible. Choose an amount that suits your household and that you can store safely.",
+      "Store it securely and discreetly, and don't spend it for everyday purchases."
+    ],
+    tips: ["Check it once a year when you review your emergency kit."],
+    src: ["kit", "dd"]
+  },
+  {
+    id: "fin3", text: "Print and securely store:",
+    subs: ["Bank account information", "Credit card contact numbers", "Insurance policy information", "Recent statements"],
+    why: "If you can't log in, you still need to reach your bank, cancel a card or make an insurance claim, and you'll want something to compare against when services return.",
+    how: [
+      "Print account and transit numbers, the customer-service numbers on the back of each card, and insurance policy numbers with claim phone numbers.",
+      "Keep one recent statement for each account so you can spot unexpected changes later.",
+      "Store them in a locked, fire- and water-resistant place, together with your other essential records."
+    ],
+    tips: [
+      "These papers are sensitive. Don't keep them in your wallet, and shred old copies when you replace them.",
+      "Never write PINs, passwords or MFA codes on these pages."
+    ],
+    src: ["ddc", "dd"]
+  },
+  {
+    id: "fin4", text: "If a payment or transfer appears to fail during a disruption, do not repeat it immediately. Record the details and verify the status through official channels.",
+    why: "During an outage a payment can go through even though the screen shows an error. Repeating it can mean paying twice and having to untangle duplicates.",
+    how: [
+      "Stop. Don't tap, resubmit or retry right away.",
+      "Write down the <b>date and time</b>, <b>amount</b>, <b>recipient</b>, <b>method</b> (card, e-transfer, bill payment) and any <b>reference or confirmation numbers</b>. Take a screenshot if you can.",
+      "Check the status later through an <b>official channel</b>: the bank's app or website you open yourself, the number on the back of your card, or a branch.",
+      "Never confirm or \"fix\" a payment by using a link or phone number in an unexpected message."
+    ],
+    tips: ["Keep these notes until you've confirmed every transaction after services return (see After a Digital Disruption)."],
+    src: ["dd", "ddc"]
+  }
+  ]
+},
+{
+  id: "plan", title: "Make a Household Plan", icon: "🏠",
+  lead: "Agree on how you will find each other and stay in touch before you need to. Use the My Plan tab to write it down.",
+  items: [
+  {
+    id: "plan1", text: "Identify an out-of-area contact your family can use if local communications are unavailable.",
+    why: "If local networks are overloaded or down, a relative or friend in another region can relay messages between household members.",
+    how: [
+      "Choose someone outside your area who agrees to be the household's message relay.",
+      "Make sure every household member, including children, carries this person's number <b>on paper</b>.",
+      "Also arrange how relatives elsewhere can check in on you, for example through a remote meeting spot, courier mail or other services that are still available.",
+      "Record this person in the <b>My Plan</b> tab."
+    ],
+    tips: ["Choose a backup out-of-area contact in case the first one can't be reached."],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "plan2", text: "Write down important phone numbers.",
+    why: "Most people no longer know phone numbers by heart. If a phone is dead, lost or locked, the contacts inside it are gone too.",
+    how: [
+      "List household members, your out-of-area contact, neighbours, doctors, pharmacy, schools or daycare, workplaces, utilities, bank, insurer, landlord, veterinarian, and your local police non-emergency line.",
+      "Keep one copy at home with your records, one in your emergency kit, and a wallet-sized copy for each person.",
+      "Use the <b>My Plan</b> tab to fill this in and print it."
+    ],
+    tips: ["In an emergency, call 911."],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "plan3", text: "Agree on meeting locations if phones or Internet services are unavailable.",
+    why: "Without phones, a pre-agreed place is the only reliable way to regroup.",
+    how: [
+      "Pick places that are <b>easy to reach</b> for everyone: one near home, and one outside your neighbourhood in case you can't get home.",
+      "Know your children's school or daycare emergency pick-up arrangements.",
+      "Walk or drive the route to each place at least once, and save it in your offline maps.",
+      "Write both places in the <b>My Plan</b> tab."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "plan4", text: "Establish regular check-in times for family members during a disruption.",
+    why: "When networks are congested, constant retries make things worse. Agreed times mean everyone tries at once and nobody worries in between.",
+    how: [
+      "Agree on <b>scheduled times to retry calls</b> or messages (for example, at the top of every hour or three times a day).",
+      "Keep messages short. Say where you are, whether you're safe and your next check-in.",
+      "If you can't reach each other, check in through the out-of-area contact.",
+      "Record the times in the <b>My Plan</b> tab."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "plan5", text: "Discuss backup arrangements for anyone who relies on:",
+    subs: ["Medical devices", "Refrigerated medications", "Accessibility technologies", "Home care services"],
+    why: "For some people a disruption isn't an inconvenience but a health risk. Powered equipment, cold storage, connected aids and scheduled care visits can all stop.",
+    how: [
+      "Talk to the person's <b>healthcare or service provider ahead of time</b> about alternatives if power, connectivity or the service itself is unavailable.",
+      "<b>Medical devices:</b> know how long batteries last, keep spares or chargers, and know where to go if power is out.",
+      "<b>Refrigerated medications:</b> ask your pharmacist how long each one stays safe outside the fridge, and keep a cooler and ice packs ready.",
+      "<b>Accessibility technologies:</b> plan low-tech backups for technology-based mobility or communication aids (for example, a printed communication board or a manual wheelchair).",
+      "<b>Home care:</b> ask the agency what its contingency plan is and agree on who checks in if visits can't happen.",
+      "Plan for <b>online benefits or claims</b> too: know how to reach those programs by phone or in person.",
+      "Keep at least <b>a couple of weeks</b> of medication on hand if possible, and a printed list of medication names, doses and directions."
+    ],
+    tips: ["Record these arrangements in the My Plan tab."],
+    src: ["dd", "kit", "ddc"]
+  }
+  ]
+},
+{
+  id: "rec", title: "Keep Essential Records Available", icon: "🗂️",
+  lead: "Paper still works when screens don't.",
+  items: [
+  {
+    id: "rec1", text: "Maintain printed copies of:",
+    subs: ["Emergency contacts", "Medical information", "Local maps", "Insurance information", "Utility account information", "Service-provider contact details"],
+    why: "Records stored only on a phone or in the cloud may be unreachable during an outage, exactly when you need them.",
+    how: [
+      "Print, or download for offline use, each item on the list.",
+      "The Cyber Centre's guidance also suggests: locations of <b>nearby hospitals, police stations and shelters</b>; <b>service account numbers</b>; <b>medication names, doses and directions</b>; and a <b>paper calendar</b> for appointments.",
+      "Use the My Plan tab to print a contact sheet, and add a printed local map with your meeting places marked."
+    ],
+    tips: ["Canada's emergency-kit guidance also recommends copies of birth certificates, wills, passports and insurance policies, plus your emergency plan."],
+    src: ["dd", "kit", "ddc"]
+  },
+  {
+    id: "rec2", text: "Store records in a safe and accessible location.",
+    why: "Records have to be both protected (they contain sensitive information) and quick to grab if you need to leave.",
+    how: [
+      "Use a waterproof, fire-resistant folder or box that you can carry.",
+      "Keep it where every adult in the household can find it, for example next to the emergency kit.",
+      "Consider giving a sealed copy of contact and medical information to a trusted person outside your area."
+    ],
+    tips: ["Never store passwords, PINs or your family safe word with these records."],
+    src: ["ddc", "kit"]
+  },
+  {
+    id: "rec3", text: "Review and update them regularly.",
+    why: "Out-of-date numbers, medications or policies can mislead you when it counts.",
+    how: [
+      "Set a recurring review date (the Review panel at the top of this app can track it).",
+      "Update records after any life change: a move, a new job, school or doctor, new medication, or a new insurance policy.",
+      "Replace the printed pages and shred the old ones."
+    ],
+    tips: [],
+    src: ["ddc", "dd"]
+  }
+  ]
+},
+{
+  id: "scam", title: "Be Ready for Scams and False Information", icon: "🛡️",
+  lead: "Disruptions bring confusion, and confusion brings scammers and false information. AI makes both more convincing.",
+  items: [
+  {
+    id: "scam1", text: "Identify official sources for emergency, utility, financial and public health information before an emergency occurs.",
+    why: "During an emergency fake alerts, look-alike websites and false news spread fast. Deciding in advance whom to trust saves you from judging under pressure.",
+    how: [
+      "List your <b>municipality</b> and <b>provincial or territorial emergency management</b> websites and social accounts.",
+      "Know that Canada's <b>Alert Ready</b> system sends emergency alerts to compatible phones, TV and radio.",
+      "Note your <b>electricity, gas, water, Internet and phone providers'</b> official outage pages and phone numbers.",
+      "For your bank, use the number on the <b>back of your card</b> or on printed statements.",
+      "Add your local <b>public health</b> authority, and a local <b>radio station</b> you can hear on a battery or crank radio.",
+      "Write the list in the <b>My Plan</b> tab and print it."
+    ],
+    tips: [],
+    src: ["dd", "alert", "ddc"]
+  },
+  {
+    id: "scam2", text: "Save key websites and phone numbers for quick access.",
+    why: "If you already have the real address saved, you don't need to rely on search results or links in messages, both of which can be faked.",
+    how: [
+      "Bookmark official websites on each device, and keep a <b>printed</b> copy of the addresses and numbers.",
+      "Look up contact details yourself, on official websites or printed statements, <b>never from the message that contacted you</b>.",
+      "Include the reporting contacts from the Contacts tab (Canadian Anti-Fraud Centre, Canadian Centre for Cyber Security)."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "scam3", text: "Create a family \"safe word\" to verify urgent requests involving money or personal information.",
+    why: "AI can clone a voice from a short clip and fake video. The Cyber Centre warns about false requests for money that appear to come from family members.",
+    how: [
+      "Agree on a word or phrase <b>in person</b>, not by text, email or social media.",
+      "Make it something that can't be guessed or found online (not a pet's name or a street name).",
+      "Agree that anyone making an urgent request for money or personal information must give the safe word, and practise it with children and older relatives.",
+      "If someone can't give it, hang up and call the person back on a number you already know."
+    ],
+    tips: [
+      "<b>Don't store the safe word in this app</b> or anywhere digital. Keep it in your heads.",
+      "Change it if you think someone outside the family has learned it."
+    ],
+    src: ["dd", "vish", "ddc"]
+  },
+  {
+    id: "scam4", text: "Verify information with trusted and official sources before acting on it or sharing it.",
+    why: "Sharing false information, even with good intentions, spreads harm. Acting on it can cost money or put people at risk.",
+    how: [
+      "Cross-check with <b>official, printed or radio sources</b> before you act.",
+      "Ask yourself: Does it provoke a strong emotion? Is it an extraordinary claim? Is it clickbait? Does it exaggerate small true details? Did it spread virally on loosely vetted platforms? A \"yes\" means research further before trusting it.",
+      "Check a fact-checking site, and use a reverse image search to see whether a picture was taken from somewhere else.",
+      "Check that the web address matches the organization. Watch for typos or an unexpected ending such as .net or .org.",
+      "Don't assume something is true because a friend or relative shared it, and check that it's up to date."
+    ],
+    tips: [
+      "<b>Misinformation</b> is false but not meant to harm. <b>Disinformation</b> is false and deliberately meant to manipulate or cause damage. <b>Malinformation</b> starts from the truth but is exaggerated in a misleading way that can cause harm."
+    ],
+    src: ["mdm", "dd", "ddc"]
+  },
+  {
+    id: "scam5", text: "Be cautious of unsolicited messages, phone calls, videos or images, especially those claiming to be from government, financial institutions, utilities or family members.",
+    why: "Scammers impersonate the organizations people turn to in a crisis.",
+    how: [
+      "Warning signs: <b>urgency or a deadline</b>, requests for personal or confidential information, a link to log in, a QR code, an attachment, an offer that's too good to be true, or a web address with subtle misspellings.",
+      "Don't click links, scan QR codes, open attachments or reply to a suspicious text.",
+      "Verify through a <b>separate channel</b>: call your bank at its known number, or visit a branch.",
+      "Forward spam texts to <b>7726</b> (free in Canada). Report fraud to the Canadian Anti-Fraud Centre."
+    ],
+    tips: [
+      "The Canadian Centre for Cyber Security says it does <b>not</b> make unsolicited calls to individuals.",
+      "Be sceptical of audio and video, which can now be convincingly faked."
+    ],
+    src: ["phish", "vish", "spam", "cccsc", "dd"]
+  },
+  {
+    id: "scam6", text: "Never share passwords, banking information or MFA codes in response to unexpected requests.",
+    why: "An MFA code is the last thing standing between an attacker and your account. Anyone who asks you to read one back is very likely trying to take it over.",
+    how: [
+      "Don't send sensitive information by email or text.",
+      "If a request feels urgent, slow down. Pressure is the scammer's main tool.",
+      "Hang up and contact the organization through a number or website you look up yourself."
+    ],
+    tips: ["If you already shared something, see After a Digital Disruption for what to do and whom to call."],
+    src: ["phish", "dd", "ddc"]
+  },
+  {
+    id: "scam7", text: "Be aware that artificial intelligence can make scams, phishing attempts and false information more convincing.",
+    why: "Poor spelling and a robotic tone are no longer reliable warning signs. AI also makes attacks faster and more automated.",
+    how: [
+      "Watch for AI-enabled fakes the Cyber Centre highlights: <b>false government emergency alerts</b>, official-looking statements or news bulletins, scam texts, emails or calls posing as your <b>bank</b>, fake messages from your <b>employer</b>, and false requests for money from <b>family members</b>.",
+      "Judge a message by what it asks you to do, not by how polished it looks.",
+      "Use your safe word and call-back routine for any urgent request."
+    ],
+    tips: [],
+    src: ["dd", "phish", "genai"]
+  }
+  ]
+},
+{
+  id: "test", title: "Test Your Preparedness", icon: "🧪",
+  lead: "Turn off Wi-Fi and mobile data and see what still works. Tests turn assumptions into facts.",
+  items: [
+  {
+    id: "test1", text: "Confirm essential devices and applications work without Wi-Fi or mobile data.",
+    why: "Many apps quietly depend on the Internet. You want to find out which ones on a calm day, not during an outage.",
+    how: [
+      "Turn on airplane mode (or switch off Wi-Fi and mobile data) on each phone, tablet and computer.",
+      "Check: your <b>password manager</b> (including recovery passwords), <b>stored documents</b>, <b>maps</b>, <b>smart-home devices</b> such as alarms and locks, and your <b>security system</b>.",
+      "Write down anything that failed and decide on a backup for it."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "test2", text: "Download and test offline maps.",
+    why: "Navigation apps usually need data. Offline maps let you find hospitals, shelters and meeting places without a signal.",
+    how: [
+      "In your maps app, download the area around home, work, school and your meeting places (for example: Google Maps → profile picture → Offline maps; Apple Maps → profile → Offline Maps).",
+      "Turn on airplane mode and confirm you can still search and see the map.",
+      "Downloaded maps need periodic updates, so check them when you review your plan.",
+      "Keep a <b>paper map</b> with your meeting places marked as a final backup."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "test3", text: "Test alternative communication methods.",
+    why: "A communication plan you've never tried may fail in practice.",
+    how: [
+      "Do a practice run: each household member contacts the <b>out-of-area contact</b>, who relays a message to the others.",
+      "Practise the <b>safe word</b> and call-back routine.",
+      "Check your <b>battery or crank radio</b> works and that you know which local station carries emergency news.",
+      "If you rely on a corded home phone, check whether it works when the power is off. Many home phone services run through a modem that needs power."
+    ],
+    tips: [],
+    src: ["dd", "kit", "ddc"]
+  },
+  {
+    id: "test4", text: "Test backup power sources and charging options.",
+    why: "A power bank that's empty or a generator with no fuel won't help.",
+    how: [
+      "Keep <b>essential devices and power banks charged</b>, and generators fuelled.",
+      "Measure how many phone charges each power bank actually gives.",
+      "Check car chargers, solar chargers and spare batteries for flashlights and radios.",
+      "During a long outage, <b>save battery</b>: lower screen brightness, close apps, and use low-power mode."
+    ],
+    tips: ["Never run a generator, barbecue or fuel-burning heater indoors or in a garage. Carbon monoxide can kill."],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "test5", text: "Ensure smart-home systems can be operated manually.",
+    why: "Smart locks, garage doors, thermostats and alarms may stop responding without the Internet or power.",
+    how: [
+      "Keep <b>physical house keys</b>, even if you use a smart lock.",
+      "Find the <b>manual mode instructions</b> for each device (for example, a garage door's manual release, a thermostat's local controls, an alarm panel's keypad) and print them.",
+      "Test each manual method with the Internet switched off."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "test6", text: "Review and update your preparedness plan regularly.",
+    why: "Households, devices and threats change. A plan is only useful if it reflects today.",
+    how: [
+      "After each test, update the plan with what you learned: what worked, and what didn't.",
+      "Set a recurring review date (use the Review panel at the top of this app).",
+      "Review after major changes: a new device, a new home, a new family member, or new medical needs."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  }
+  ]
+},
+{
+  id: "after", title: "After a Digital Disruption", icon: "🔁",
+  lead: "Recovery is a risky time. Attackers may strike again, and services may come back slower or less reliable at first.",
+  items: [
+  {
+    id: "after1", text: "Continue following good cybersecurity practices as services recover.",
+    why: "Attackers may adapt and try again during recovery, and scammers take advantage of the confusion.",
+    how: [
+      "Stay cautious. Restored services may be slower or less reliable at first.",
+      "Install updates only through official channels.",
+      "Factory-reset a device <b>only if it may be compromised</b>, then restore it from a recent backup.",
+      "Keep MFA, encryption and screen locks on."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "after2", text: "Review financial accounts and transactions for unauthorized activity.",
+    why: "Fraud often hides among the errors and delays an outage causes.",
+    how: [
+      "Compare recent activity against your printed statements and the notes you made during the disruption.",
+      "Report anything you don't recognize to your financial institution right away, using its official number."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "after3", text: "Verify that important payments and transfers were completed correctly.",
+    why: "Payments may have failed silently, gone through twice, or still be pending.",
+    how: [
+      "Use your notes (date, time, amount, recipient, reference numbers) to check each transaction.",
+      "Ask your institution to reverse any duplicates.",
+      "Confirm that bills, rent and payroll deposits went through, so you avoid late fees."
+    ],
+    tips: [],
+    src: ["dd", "ddc"]
+  },
+  {
+    id: "after4", text: "Change passwords if you suspect an account has been compromised.",
+    why: "A compromised account can be used to get into connected accounts and to target your contacts.",
+    how: [
+      "Change the password for the affected account <b>and any account that used the same password</b>, and update security questions.",
+      "Prioritize key accounts: <b>email, banking and government</b>. Use unique passphrases and turn on MFA.",
+      "Tell the account provider, and check connected accounts.",
+      "If identity information may be exposed (for example, your SIN), check your credit report with <b>Equifax</b> and <b>TransUnion</b> and turn on alerts."
+    ],
+    tips: ["The Cyber Centre's disruption guidance suggests changing passwords for key accounts once your provider confirms service is restored, even without a specific suspicion."],
+    src: ["dd", "idt", "ddc"]
+  },
+  {
+    id: "after5", text: "Report fraud or suspicious activity to the appropriate organization, including your financial institution, local police, the Canadian Anti-Fraud Centre or the Canadian Centre for Cyber Security.",
+    why: "Reports help victims recover money, help police and the CAFC connect cases, and warn others.",
+    how: [
+      "<b>Financial institution:</b> call the number on the back of your card or on a statement.",
+      "<b>Local police:</b> report if you're a victim and <b>get a file number</b>. Call 911 for an imminent threat to life.",
+      "<b>Canadian Anti-Fraud Centre:</b> 1-888-495-8501 (Monday to Friday, 10 am to 4:45 pm Eastern, closed on holidays), or online at reportcyberandfraud.canada.ca. Anonymous reports are accepted, and the CAFC asks for reports whether or not you were a victim.",
+      "<b>Canadian Centre for Cyber Security:</b> 1-833-CYBER-88 (1-833-292-3788), contact@cyber.gc.ca, or cyber.gc.ca/en/incident-management.",
+      "Spam texts: forward to <b>7726</b>.",
+      "Before reporting, gather what you have: receipts, emails, texts, screenshots and your notes."
+    ],
+    tips: ["<b>Never send money to anyone who promises to recover your losses.</b> The CAFC warns that this is a common follow-up scam."],
+    src: ["cafc", "cafcv", "rcf", "cccs", "cccsc", "spam"]
+  },
+  {
+    id: "after6", text: "Monitor important accounts and financial records for several weeks after services are restored.",
+    why: "Stolen information is often used weeks later, not right away.",
+    how: [
+      "Check bank and credit card activity regularly for several weeks.",
+      "Watch for unexpected password-reset emails, new-device sign-in alerts, or mail that stops arriving.",
+      "Consider credit-monitoring alerts from Equifax and TransUnion."
+    ],
+    tips: [],
+    src: ["dd", "idt", "ddc"]
+  }
+  ]
+},
+{
+  id: "kit", title: "Emergency Preparedness Reminder", icon: "🎒",
+  lead: "A digital disruption can affect power, water, fuel and deliveries, not just screens.",
+  items: [
+  {
+    id: "kit1", text: "Maintain an emergency kit and supplies to support your household for at least 72 hours if essential services are disrupted.",
+    subs: [
+      "Water: about 4 litres per person, per day",
+      "Non-perishable food and a manual can opener",
+      "Flashlight and radio, with extra batteries or manually powered versions",
+      "Chargers for mobile devices (and a corded phone if you have a landline)",
+      "First aid kit: bandages, antiseptic wipes, protective gloves, pain relievers, face masks",
+      "Medication for a couple of weeks, if possible, and any specialized equipment",
+      "Cash for basic needs",
+      "Copies of important documents, your emergency plan and contacts",
+      "Baby formula and pet food, if needed"
+    ],
+    subsNote: "Kit contents are from Canada.ca's emergency kit guidance, not the checklist itself.",
+    why: "Be ready to be self-sufficient for at least 72 hours while emergency workers focus on those in urgent need.",
+    how: [
+      "Use the sub-items above as your packing list. They come from Canada.ca's basic emergency kit guidance.",
+      "Keep the kit in an easy-to-carry bag or bin that everyone knows about.",
+      "Replace items that can expire, such as food, water, batteries and medication, <b>at least once a year</b>."
+    ],
+    tips: ["Consider an emergency kit for your car as well."],
+    src: ["kit", "prep", "ddc"]
+  },
+  {
+    id: "kit2", text: "Prepare with family, neighbours and community members to strengthen resilience and support one another during emergencies.",
+    why: "In a widespread disruption, help may come first from the people nearby.",
+    how: [
+      "Share your plan with neighbours and swap contact numbers on paper.",
+      "Identify neighbours who rely on medical devices, home care or technology, and agree on who will check on them.",
+      "Find out about community plans, warming or cooling centres and shelters in your area.",
+      "Share skills and resources, such as a generator, radio or first-aid training."
+    ],
+    tips: [],
+    src: ["ddc", "dd", "prep"]
+  }
+  ]
+}
+];
+
+/* Quick-reference: what to do DURING a disruption (from ITSAP.10.009) */
+const DURING = [
+  ["Understand the situation", "Check with providers, follow official updates, and save your supplies and battery. Avoid changing settings or resetting devices unless your provider tells you to."],
+  ["Verify information", "Cross-check with official, printed or radio sources. Be sceptical of audio and video. Distrust urgent requests for money or passwords, and use your safe word."],
+  ["Be careful with money", "If a transaction freezes or shows an error, don't repeat it. Note the time and reference numbers and check later through official channels."],
+  ["Keep security on", "Don't weaken protections to get online. Treat requests to lower your settings as suspicious. Avoid unknown USB drives and unverified software."],
+  ["Keep notes of offline work", "Write down what you did offline so you can avoid duplicates and conflicting file versions when services return."],
+  ["Stay in touch on schedule", "Use your agreed check-in times and out-of-area contact. Keep messages short."]
+];
+
+/* Verified contacts */
+const CONTACTS = [
+  { n: "Emergency (police, fire, ambulance)", p: "911", tel: "911",  note: "For an imminent threat to life or a crime in progress.", src: "cccsc" },
+  { n: "Canadian Anti-Fraud Centre", p: "1-888-495-8501", tel: "+18884958501",  note: "Monday to Friday, 10:00 am to 4:45 pm Eastern. Closed on holidays. Report whether or not you were a victim.", web: "https://reportcyberandfraud.canada.ca/", webT: "reportcyberandfraud.canada.ca", src: "cafc" },
+  { n: "Canadian Centre for Cyber Security", p: "1-833-CYBER-88 (1-833-292-3788)", tel: "+18332923788",  note: "Email contact@cyber.gc.ca. The Cyber Centre does not make unsolicited calls to individuals.", web: "https://www.cyber.gc.ca/en/incident-management", webT: "cyber.gc.ca/en/incident-management", src: "cccsc" },
+  { n: "Spam text messages", p: "Forward to 7726", note: "Free in Canada. Doesn't count against your plan.", src: "spam" },
+  { n: "Canada Revenue Agency (identity fraud)", p: "1-800-959-8281", tel: "+18009598281",  note: "Listed by the CAFC for fraud victims.", src: "cafcv" },
+  { n: "Service Canada (identity fraud)", p: "1-800-622-6232", tel: "+18006226232",  note: "Listed by the CAFC for fraud victims.", src: "cafcv" },
+  { n: "Credit bureaus", p: "Equifax and TransUnion", note: "Check your credit report and set up alerts if your identity may be exposed.", web: "https://www.consumer.equifax.ca/", webT: "consumer.equifax.ca", web2: "https://www.transunion.ca/", web2T: "transunion.ca", src: "idt" }
+];
+
+</script>
+<script>
+(function () {
+"use strict";
+const KEY = "ddc-companion-v1";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const el = (tag, attrs, ...kids) => {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;          // only ever used with authored constants
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(c));
+  return n;
+};
+
+/* ---------- State ---------- */
+const DEFAULT_PLAN = () => ({
+  oac1Name: "", oac1Phone: "", oac2Name: "", oac2Phone: "",
+  meetNear: "", meetFar: "", checkin: "",
+  numbers: [
+    { a: "Household member", b: "", c: "" }, { a: "Household member", b: "", c: "" },
+    { a: "Neighbour", b: "", c: "" }, { a: "Family doctor", b: "", c: "" },
+    { a: "Pharmacy", b: "", c: "" }, { a: "School / daycare", b: "", c: "" },
+    { a: "Workplace", b: "", c: "" }, { a: "Electricity provider (outages)", b: "", c: "" },
+    { a: "Internet / phone provider", b: "", c: "" }, { a: "Bank (number on back of card)", b: "", c: "" },
+    { a: "Insurance (claims)", b: "", c: "" }, { a: "Police non-emergency", b: "", c: "" }
+  ],
+  services: [
+    { a: "Communication (phone, messaging, email)", b: "", c: "" },
+    { a: "Payments and banking", b: "", c: "" },
+    { a: "Navigation and maps", b: "", c: "" },
+    { a: "Cloud storage", b: "", c: "" },
+    { a: "Health and pharmacy apps", b: "", c: "" },
+    { a: "Smart-home systems", b: "", c: "" }
+  ],
+  care: "", official: "", storage: "", safeword: false
+});
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return normalize(s);
+  } catch (e) { return normalize({}); }
+}
+function normalize(s) {
+  const d = DEFAULT_PLAN();
+  s = (s && typeof s === "object") ? s : {};
+  const out = {
+    v: 1,
+    checks: (s.checks && typeof s.checks === "object") ? s.checks : {},
+    notes: (s.notes && typeof s.notes === "object") ? s.notes : {},
+    plan: Object.assign(d, (s.plan && typeof s.plan === "object") ? s.plan : {}),
+    review: Object.assign({ last: "", months: 6 }, s.review || {}),
+    hideDone: !!s.hideDone
+  };
+  if (!Array.isArray(out.plan.numbers)) out.plan.numbers = d.numbers;
+  if (!Array.isArray(out.plan.services)) out.plan.services = DEFAULT_PLAN().services;
+  return out;
+}
+let state = load();
+let storageOK = true;
+let saveTimer = null;
+function save(now) {
+  clearTimeout(saveTimer);
+  const doSave = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; }
+    catch (e) { storageOK = false; }
+    $("#progsub").textContent = storageOK
+      ? "Your progress is saved in this browser on this device."
+      : "Your browser is blocking storage here. Export your data to keep it.";
+  };
+  if (now) doSave(); else saveTimer = setTimeout(doSave, 250);
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- Checklist rendering ---------- */
+const ALL_ITEMS = [];
+SECTIONS.forEach(s => s.items.forEach(it => { it.section = s; ALL_ITEMS.push(it); }));
+const subKey = (it, i) => it.id + ":" + i;
+
+function srcLinks(keys) {
+  return keys.map(k => SOURCES[k]).filter(Boolean)
+    .map(s => '<li><a href="' + s.u + '" target="_blank" rel="noopener">' + s.t + "</a></li>").join("");
+}
+
+function renderChecklist() {
+  const host = $("#sections");
+  host.textContent = "";
+  SECTIONS.forEach(sec => {
+    const head = el("div", { class: "sec-head" },
+      el("h2", { id: "h-" + sec.id }, el("span", { "aria-hidden": "true", text: sec.icon + " " }), sec.title),
+      el("span", { class: "sec-count", id: "cnt-" + sec.id }));
+    const s = el("section", { class: "sec", id: "sec-" + sec.id, "aria-labelledby": "h-" + sec.id },
+      head, el("p", { class: "sec-lead", text: sec.lead }));
+    sec.items.forEach(it => s.append(renderItem(it)));
+    host.append(s);
+  });
+  refresh();
+}
+
+function renderItem(it) {
+  const cbId = "cb-" + it.id, detId = "det-" + it.id;
+  const cb = el("input", { type: "checkbox", id: cbId, "aria-describedby": null });
+  cb.checked = !!state.checks[it.id];
+  cb.addEventListener("change", () => {
+    state.checks[it.id] = cb.checked;
+    if (it.subs) it.subs.forEach((_, i) => { state.checks[subKey(it, i)] = cb.checked; });
+    save(); syncItem(it); refresh();
+  });
+
+  const text = el("div", { class: "item-text" }, el("label", { for: cbId, text: it.text }));
+  const noteFlag = el("span", { class: "has-note", id: "nf-" + it.id });
+  text.firstChild.after(noteFlag);
+
+  if (it.subs) {
+    const ul = el("ul", { class: "subs" });
+    it.subs.forEach((sub, i) => {
+      const sid = "cb-" + it.id + "-" + i;
+      const sc = el("input", { type: "checkbox", id: sid });
+      sc.checked = !!state.checks[subKey(it, i)];
+      sc.addEventListener("change", () => {
+        state.checks[subKey(it, i)] = sc.checked;
+        state.checks[it.id] = it.subs.every((_, j) => state.checks[subKey(it, j)]);
+        save(); syncItem(it); refresh();
+      });
+      ul.append(el("li", null, sc, el("label", { for: sid, text: sub })));
+    });
+    text.append(ul);
+    if (it.subsNote) text.append(el("p", { class: "subs-note", text: it.subsNote }));
+  }
+
+  const btn = el("button", { class: "more", type: "button", "aria-expanded": "false", "aria-controls": detId },
+    el("span", { class: "chev", "aria-hidden": "true" }), "Why and how");
+  text.append(btn);
+
+  const det = el("div", { class: "details", id: detId });
+  det.append(el("h3", { text: "Why it matters" }), el("p", { html: it.why }));
+  if (it.how && it.how.length) det.append(el("h3", { text: "How to do it" }), el("ol", { html: it.how.map(h => "<li>" + h + "</li>").join("") }));
+  if (it.tips && it.tips.length) det.append(el("h3", { text: "Good to know" }), el("ul", { class: "tips", html: it.tips.map(h => "<li>" + h + "</li>").join("") }));
+  det.append(el("h3", { text: "Sources" }), el("ul", { class: "src", html: srcLinks(it.src || []) }));
+  const ta = el("textarea", { id: "note-" + it.id, "aria-label": "Your notes for: " + it.text, placeholder: "Your notes: what you did, when, what is left…" });
+  ta.value = state.notes[it.id] || "";
+  const notePrint = el("div", { class: "note-print" });
+  ta.addEventListener("input", () => { state.notes[it.id] = ta.value; notePrint.textContent = ta.value; save(); flagNote(it); });
+  notePrint.textContent = ta.value;
+  det.append(el("h3", { text: "My notes" }), ta, notePrint,
+    el("div", { class: "notes-hint", text: "Saved on this device only. Don't write passwords, PINs, account numbers or your safe word." }));
+
+  btn.addEventListener("click", () => toggleDetails(it.id));
+  const card = el("article", { class: "item", id: "item-" + it.id }, el("div", { class: "item-main" }, cb, text), det);
+  return card;
+}
+
+function toggleDetails(id, force) {
+  const det = $("#det-" + id), btn = $("#item-" + id + " .more");
+  const open = force == null ? !det.classList.contains("open") : force;
+  det.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}
+function flagNote(it) {
+  const f = $("#nf-" + it.id);
+  if (f) f.textContent = (state.notes[it.id] || "").trim() ? "📝 note" : "";
+}
+function syncItem(it) {
+  const done = !!state.checks[it.id];
+  const card = $("#item-" + it.id);
+  $("#cb-" + it.id).checked = done;
+  if (it.subs) it.subs.forEach((_, i) => { $("#cb-" + it.id + "-" + i).checked = !!state.checks[subKey(it, i)]; });
+  card.classList.toggle("done", done);
+  flagNote(it);
+}
+
+/* ---------- Progress, filtering ---------- */
+function refresh() {
+  let done = 0;
+  ALL_ITEMS.forEach(it => { syncItem(it); if (state.checks[it.id]) done++; });
+  const total = ALL_ITEMS.length, pct = Math.round(done / total * 100);
+  const C = 2 * Math.PI * 34, fg = $("#ringfg");
+  fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C * (1 - done / total);
+  $("#ringtxt").textContent = pct + "%";
+  $("#progtxt").textContent = done + " of " + total + " items complete";
+  const mb = $("#minibars"); mb.textContent = "";
+  SECTIONS.forEach(sec => {
+    const d = sec.items.filter(i => state.checks[i.id]).length, n = sec.items.length;
+    $("#cnt-" + sec.id).textContent = d + " / " + n + (d === n ? " ✓" : "");
+    const bar = el("i"); bar.style.width = (d / n * 100) + "%";
+    mb.append(el("div", { class: "minibar" },
+      el("a", { href: "#sec-" + sec.id, onclick: (e) => { e.preventDefault(); showTab("checklist"); $("#sec-" + sec.id).scrollIntoView(); } },
+        sec.title + " · " + d + "/" + n, el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(n), "aria-valuenow": String(d), "aria-label": sec.title }, bar))));
+  });
+  applyFilter();
+}
+
+function itemHaystack(it) {
+  if (!it._hay) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = [it.text, (it.subs || []).join(" "), it.why, (it.how || []).join(" "), (it.tips || []).join(" ")].join(" ");
+    it._hay = (tmp.textContent + " " + it.section.title).toLowerCase();
+  }
+  return it._hay + " " + (state.notes[it.id] || "").toLowerCase();
+}
+function applyFilter() {
+  const q = $("#q").value.trim().toLowerCase();
+  const hide = state.hideDone;
+  let shown = 0;
+  SECTIONS.forEach(sec => {
+    let secShown = 0;
+    sec.items.forEach(it => {
+      const match = !q || q.split(/\s+/).every(w => itemHaystack(it).includes(w));
+      const vis = match && !(hide && state.checks[it.id]);
+      $("#item-" + it.id).hidden = !vis;
+      if (vis) { secShown++; shown++; }
+    });
+    $("#sec-" + sec.id).hidden = secShown === 0;
+  });
+  $("#noresults").hidden = shown !== 0;
+  if (!shown && hide && !q) { $("#noresults").textContent = "Everything is complete. 🎉 Untick \"Hide completed\" to see the list."; }
+  else $("#noresults").textContent = "No items match your search.";
+}
+
+/* ---------- Review ---------- */
+function fmtDate(iso) {
+  if (!iso) return "never";
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+function renderReview() {
+  $("#revint").value = String(state.review.months || 6);
+  $("#lastrev").textContent = fmtDate(state.review.last);
+  const b = $("#revbadge"); b.textContent = ""; b.className = "";
+  if (!state.review.last) { b.append(el("span", { class: "badge warn", text: "Not yet reviewed" })); return; }
+  const last = new Date(state.review.last + "T12:00:00");
+  const due = new Date(last); due.setMonth(due.getMonth() + Number(state.review.months || 6));
+  const days = Math.round((due - new Date()) / 86400000);
+  const txt = days < 0 ? "Overdue by " + (-days) + " day" + (days === -1 ? "" : "s")
+    : "Next review " + due.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  b.append(el("span", { class: "badge " + (days < 0 ? "bad" : days <= 30 ? "warn" : "ok"), text: txt }));
+}
+function todayISO() {
+  const d = new Date(); const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+/* ---------- During ---------- */
+function renderDuring() {
+  const h = $("#during");
+  DURING.forEach(([t, b]) => h.append(el("div", { class: "card" }, el("h3", { text: t }), el("p", { text: b }))));
+}
+
+/* ---------- Contacts & sources ---------- */
+function renderContacts() {
+  const h = $("#contacts");
+  CONTACTS.forEach(c => {
+    const card = el("div", { class: "card" }, el("h3", { text: c.n }));
+    if (c.tel) card.append(el("a", { class: "num", href: "tel:" + c.tel, text: c.p }));
+    else card.append(el("div", { class: "num", text: c.p }));
+    card.append(el("p", { class: "note", text: c.note }));
+    if (c.web) card.append(el("p", { class: "note" }, el("a", { href: c.web, target: "_blank", rel: "noopener", text: c.webT }),
+      c.web2 ? " · " : null, c.web2 ? el("a", { href: c.web2, target: "_blank", rel: "noopener", text: c.web2T }) : null));
+    const s = SOURCES[c.src];
+    if (s) card.append(el("p", { class: "note" }, "Source: ", el("a", { href: s.u, target: "_blank", rel: "noopener", text: s.t })));
+    h.append(card);
+  });
+  const ol = $("#srclist");
+  Object.values(SOURCES).forEach(s => ol.append(el("li", null, el("a", { href: s.u, target: "_blank", rel: "noopener", text: s.t }), el("br"), el("small", { text: s.u }))));
+}
+
+/* ---------- Plan form ---------- */
+function field(label, key, opts) {
+  opts = opts || {};
+  const id = "pl-" + key;
+  const input = opts.area ? el("textarea", { id, placeholder: opts.ph || "" }) : el("input", { id, type: opts.type || "text", placeholder: opts.ph || "", autocomplete: "off" });
+  input.value = state.plan[key] || "";
+  input.addEventListener("input", () => { state.plan[key] = input.value; save(); });
+  return el("div", null, el("label", { class: "f", for: id, text: label }), input);
+}
+function rowsTable(key, heads, phs) {
+  const wrap = el("div");
+  const draw = () => {
+    wrap.textContent = "";
+    const tb = el("tbody");
+    state.plan[key].forEach((r, idx) => {
+      const tr = el("tr");
+      ["a", "b", "c"].forEach((k, ci) => {
+        const inp = el("input", { type: ci === 1 && key === "numbers" ? "tel" : "text", "aria-label": heads[ci] + " (row " + (idx + 1) + ")", placeholder: phs[ci] || "", autocomplete: "off" });
+        inp.value = r[k] || "";
+        inp.addEventListener("input", () => { r[k] = inp.value; save(); });
+        tr.append(el("td", null, inp));
+      });
+      tr.append(el("td", { class: "x" }, el("button", { class: "iconbtn", type: "button", "aria-label": "Remove row " + (idx + 1), text: "✕",
+        onclick: () => { state.plan[key].splice(idx, 1); save(); draw(); } })));
+      tb.append(tr);
+    });
+    wrap.append(el("table", { class: "rows" },
+      el("thead", null, el("tr", null, heads.map(h => el("th", { scope: "col", text: h })), el("th", { class: "x" }, el("span", { class: "sr", text: "Remove" })))), tb),
+      el("button", { class: "btn no-print", type: "button", style: "margin-top:6px", text: "+ Add row",
+        onclick: () => { state.plan[key].push({ a: "", b: "", c: "" }); save(); draw(); const ins = $$("input", wrap); ins[ins.length - 3].focus(); } }));
+  };
+  draw();
+  return wrap;
+}
+function renderPlan() {
+  const f = $("#planForm"); f.textContent = "";
+  const fs = (legend, hint, ...kids) => el("fieldset", null, el("legend", { text: legend }), hint ? el("p", { class: "hint", text: hint }) : null, ...kids);
+  const sw = el("input", { type: "checkbox", id: "pl-safeword" });
+  sw.checked = !!state.plan.safeword;
+  sw.addEventListener("change", () => { state.plan.safeword = sw.checked; save(); });
+
+  f.append(
+    fs("Out-of-area contact", "Someone outside your region who can relay messages if local communications are down. Everyone should carry this number on paper.",
+      el("div", { class: "grid2" }, field("Primary contact: name", "oac1Name"), field("Primary contact: phone", "oac1Phone", { type: "tel" }),
+        field("Backup contact: name", "oac2Name"), field("Backup contact: phone", "oac2Phone", { type: "tel" }))),
+    fs("Meeting places and check-ins", "Choose places that are easy to reach, and agreed times to retry calls or messages.",
+      el("div", { class: "grid2" }, field("Meeting place near home", "meetNear", { ph: "e.g. front steps of the library on Main St." }),
+        field("Meeting place outside the neighbourhood", "meetFar", { ph: "e.g. a relative's home across town" })),
+      field("Check-in times", "checkin", { ph: "e.g. top of every hour, or 9 am / 1 pm / 7 pm" })),
+    fs("Important phone numbers", "Write these down: phones can die, get lost or lock you out.",
+      rowsTable("numbers", ["Who", "Phone", "Notes"], ["Name or organization", "Number", "Hours, account (last 4 digits only)…"])),
+    fs("Services we depend on", "From the Cyber Centre's guidance: list the services you rely on, how losing each would affect you, and a practical alternative.",
+      rowsTable("services", ["Service", "If it stops working…", "Our backup"], ["Service", "Impact", "Alternative"])),
+    fs("Backup arrangements for people who rely on technology or care", "Medical devices, refrigerated medications, accessibility technologies, home care services, online benefits or claims.",
+      field("Who, what they rely on, and the backup arranged with their provider", "care", { area: true })),
+    fs("Official sources we trust", "Municipal and provincial/territorial emergency management, utility outage pages, your bank's official number, public health, a local radio station.",
+      field("Websites, phone numbers and radio stations", "official", { area: true })),
+    fs("Where things are kept", null,
+      field("Location of printed records, emergency kit, cash, offline backup drive", "storage", { area: true, ph: "e.g. Kit and records box: hall closet, top shelf" })),
+    fs("Family safe word", "Agree on it in person. Don't write it here or store it anywhere digital.",
+      el("label", { class: "toggle" }, sw, " We have agreed on a family safe word and practised using it."))
+  );
+}
+
+/* ---------- Tabs ---------- */
+const TABS = ["checklist", "during", "plan", "contacts", "data"];
+function showTab(name, push) {
+  TABS.forEach(t => {
+    const on = t === name;
+    $("#t-" + t).setAttribute("aria-selected", String(on));
+    $("#t-" + t).tabIndex = on ? 0 : -1;
+    $("#tab-" + t).hidden = !on;
+  });
+  if (push !== false && location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+}
+TABS.forEach((t, i) => {
+  const b = $("#t-" + t);
+  b.addEventListener("click", () => showTab(t));
+  b.addEventListener("keydown", e => {
+    let j = null;
+    if (e.key === "ArrowRight") j = (i + 1) % TABS.length;
+    if (e.key === "ArrowLeft") j = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === "Home") j = 0;
+    if (e.key === "End") j = TABS.length - 1;
+    if (j != null) { e.preventDefault(); showTab(TABS[j]); $("#t-" + TABS[j]).focus(); }
+  });
+});
+
+/* ---------- Print ---------- */
+function doPrint(mode) {
+  const prev = TABS.find(t => !$("#tab-" + t).hidden);
+  document.body.classList.remove("print-checklist", "print-details", "print-plan");
+  document.body.classList.add("print-" + mode);
+  $$(".pdate").forEach(n => n.textContent = new Date().toLocaleDateString());
+  const cleanup = () => { document.body.classList.remove("print-" + mode); showTab(prev, false); window.removeEventListener("afterprint", cleanup); };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+/* ---------- Export / import / reset ---------- */
+function exportData() {
+  save(true);
+  const blob = new Blob([JSON.stringify({ app: "ddc-companion", exported: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "digital-disruption-plan-" + todayISO() + ".json" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Exported.");
+}
+function importData(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (!obj || obj.app !== "ddc-companion" || !obj.data) throw new Error("not ours");
+      if (!confirm("Replace everything in this browser with the imported file?")) return;
+      state = normalize(obj.data); save(true); rerenderAll(); toast("Imported.");
+    } catch (e) { toast("That file isn't an export from this app."); }
+  };
+  r.readAsText(file);
+}
+function rerenderAll() {
+  renderChecklist(); renderPlan(); renderReview();
+  $("#hideDone").checked = state.hideDone;
+}
+
+/* ---------- Wire up ---------- */
+$("#q").addEventListener("input", () => {
+  applyFilter();
+  const q = $("#q").value.trim();
+  // when searching, open details of items whose match is only inside the guidance
+  ALL_ITEMS.forEach(it => {
+    if (!q) return;
+    const inTitle = (it.text + " " + (it.subs || []).join(" ")).toLowerCase().includes(q.toLowerCase());
+    if (!$("#item-" + it.id).hidden && !inTitle) toggleDetails(it.id, true);
+  });
+});
+$("#hideDone").addEventListener("change", e => { state.hideDone = e.target.checked; save(); applyFilter(); });
+$("#expandAll").addEventListener("click", () => ALL_ITEMS.forEach(it => toggleDetails(it.id, true)));
+$("#collapseAll").addEventListener("click", () => ALL_ITEMS.forEach(it => toggleDetails(it.id, false)));
+$("#printChecklist").addEventListener("click", () => doPrint("checklist"));
+$("#printC2").addEventListener("click", () => doPrint("checklist"));
+$("#printD2").addEventListener("click", () => doPrint("details"));
+$("#printP2").addEventListener("click", () => doPrint("plan"));
+$("#printPlan").addEventListener("click", () => doPrint("plan"));
+$("#exportBtn").addEventListener("click", exportData);
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ""; });
+$("#resetBtn").addEventListener("click", () => {
+  if (!confirm("Erase all checks, notes, plan entries and the review date from this browser? Export first if you want a copy.")) return;
+  state = normalize({}); save(true); rerenderAll(); toast("Everything was reset.");
+});
+$("#revint").addEventListener("change", e => { state.review.months = Number(e.target.value); save(); renderReview(); });
+$("#markrev").addEventListener("click", () => { state.review.last = todayISO(); save(true); renderReview(); toast("Review date saved."); });
+window.addEventListener("beforeunload", () => save(true));
+
+renderChecklist(); renderDuring(); renderContacts(); renderPlan(); renderReview();
+$("#hideDone").checked = state.hideDone;
+const h = location.hash.slice(1);
+showTab(TABS.includes(h) ? h : "checklist", false);
+})();
+
+</script>
+</body>
+</html>
