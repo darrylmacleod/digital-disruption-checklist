@@ -140,6 +140,15 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
   .tabpanel{display:none!important}
   body.print-checklist #tab-checklist, body.print-details #tab-checklist{display:block!important}
   body.print-plan #tab-plan{display:block!important}
+  body.print-log #tab-log{display:block!important}
+  body.print-log .print-only-row{display:table-row}
+  body.print-log table.rows td{border-bottom:1px solid #888;height:24px}
+  body.print-log table.rows input,body.print-log table.rows select{border:0;padding:0;appearance:none;background:none}
+  body.print-log td.x,body.print-log th.x{display:none}
+  body.print-log header.top .dash, body.print-log header.top .intro{display:none}
+  #walletCard{display:none!important}
+  body.print-wallet #walletCard{display:block!important}
+  body.print-wallet header.top,body.print-wallet main,body.print-wallet footer{display:none!important}
   body.print-plan header.top .dash, body.print-plan header.top .intro{display:none}
   body.print-plan .plan input,body.print-plan .plan textarea{border:0;border-bottom:1px solid #888;border-radius:0;padding:2px 0}
   body.print-plan table.rows td.x,body.print-plan table.rows th.x{display:none}
@@ -152,6 +161,12 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
   ::placeholder{color:transparent!important}
   .sec-head{break-after:avoid}
 }
+table.rows select{width:100%;padding:7px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem}
+table.rows td.c{text-align:center;width:70px} table.rows td.c input{width:20px;height:20px;accent-color:var(--ok)}
+.print-only-row{display:none}
+.wcard{width:3.6in;border:1px dashed #000;padding:10px 12px;margin:0 0 14px;font-size:9pt;line-height:1.35;break-inside:avoid}
+.wcard .wtitle{font-weight:700;font-size:10pt;border-bottom:2px solid #8dc63f;margin-bottom:4px}
+.wcard .wfoot{margin-top:6px;font-size:8pt;border-top:1px solid #999;padding-top:3px}
 .note-print{display:none;white-space:pre-wrap;font-size:.9rem;border-left:3px solid var(--line);padding-left:8px}
 </style>
 </head>
@@ -189,7 +204,7 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
           </select>
           <button class="btn primary" id="markrev" type="button">Mark reviewed today</button>
         </div>
-        <p class="disclaimer" style="margin-top:8px">The checklist says to review "regularly" without fixing an interval; pick what suits your household. Canada.ca advises replacing kit items that can expire at least once a year.</p>
+        <p class="disclaimer" style="margin-top:8px">The checklist says to review "regularly" without fixing an interval. ISED Canada recommends testing your plan at least once a year, and Canada.ca advises replacing kit items that can expire at least once a year.</p>
       </div>
     </div>
   </div>
@@ -200,6 +215,7 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
     <button role="tab" id="t-checklist" aria-controls="tab-checklist" aria-selected="true">Checklist</button>
     <button role="tab" id="t-during" aria-controls="tab-during" aria-selected="false">During a disruption</button>
     <button role="tab" id="t-plan" aria-controls="tab-plan" aria-selected="false">My plan</button>
+    <button role="tab" id="t-log" aria-controls="tab-log" aria-selected="false">Disruption log</button>
     <button role="tab" id="t-contacts" aria-controls="tab-contacts" aria-selected="false">Contacts &amp; sources</button>
     <button role="tab" id="t-data" aria-controls="tab-data" aria-selected="false">Save, print &amp; privacy</button>
   </div>
@@ -223,19 +239,36 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
   <div class="tabpanel" id="tab-during" role="tabpanel" aria-labelledby="t-during" hidden>
     <div class="callout">This quick reference summarizes the Cyber Centre's "What to do during a disruption" advice from <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" target="_blank" rel="noopener">Preparing for a digital disruption (ITSAP.10.009)</a>. In an emergency, call 911.</div>
     <div class="during" id="during"></div>
+    <div class="card" style="margin-top:14px">
+      <h2 style="margin:0 0 6px;font-size:1.05rem">If the power is out too</h2>
+      <ul id="duringPower" style="margin:0;padding-left:20px"></ul>
+      <p class="disclaimer" style="margin-top:8px">From <a href="https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/hazards-emergencies/power-outages/how-prepare.html" target="_blank" rel="noopener">Power outages: how to prepare (Canada.ca)</a>.</p>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="tabpanel" id="tab-log" role="tabpanel" aria-labelledby="t-log" hidden>
+    <div class="callout info">The Cyber Centre advises keeping a record of what you do during a disruption: <strong>documents you change, messages you send and transactions you make</strong>. It helps prevent duplicate actions and lost work when services reconnect. If a payment seems to fail, don't repeat it: log the time and any reference number, then check it later through official channels. Printing gives you a paper log with blank rows for when your devices are down.</div>
+    <div class="toolbar no-print">
+      <button class="btn primary" type="button" id="addLog">+ Add entry (now)</button>
+      <button class="btn" type="button" id="printLog">Print log</button>
+    </div>
+    <p class="print-only"><strong>Digital disruption log</strong> · printed <span class="pdate"></span></p>
+    <div id="logTable"></div>
+    <p class="disclaimer">Don't record full card or account numbers, passwords or PINs here.</p>
   </div>
 
   <!-- PLAN -->
   <div class="tabpanel plan" id="tab-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
     <div class="callout"><strong>Privacy:</strong> what you type here is saved only in this browser on this device, and it is not encrypted. <strong>Do not enter passwords, PINs, full account or card numbers, MFA codes or your family safe word.</strong> Print the plan and keep the paper copy with your records.</div>
-    <div class="toolbar no-print"><button class="btn primary" type="button" id="printPlan">Print my plan</button></div>
+    <div class="toolbar no-print"><button class="btn primary" type="button" id="printPlan">Print my plan</button> <button class="btn" type="button" id="printWallet">Print wallet cards</button></div>
     <p class="print-only"><strong>Household digital disruption plan</strong> · printed <span class="pdate"></span></p>
     <div id="planForm"></div>
   </div>
 
   <!-- CONTACTS -->
   <div class="tabpanel" id="tab-contacts" role="tabpanel" aria-labelledby="t-contacts" hidden>
-    <div class="callout info">Numbers and hours were checked against the official pages listed below on 18 December 2026. Confirm them on the official site before you rely on them, because they can change.</div>
+    <div class="callout info">Numbers and hours were checked against the official pages listed below on 18 December 2026 and re-checked on 25 December 2026. Confirm them on the official site before you rely on them, because they can change.</div>
     <div class="contacts" id="contacts"></div>
     <h2 style="margin-top:28px;font-size:1.15rem">Sources</h2>
     <ol class="srclist" id="srclist"></ol>
@@ -256,8 +289,9 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
         <h2 style="margin-top:0;font-size:1.1rem">Print</h2>
         <p><button class="btn" type="button" id="printC2">Checklist only</button>
            <button class="btn" type="button" id="printD2">Checklist with full guidance</button>
-           <button class="btn" type="button" id="printP2">My plan</button></p>
-        <p class="disclaimer">Printing with full guidance includes your notes and source links.</p>
+           <button class="btn" type="button" id="printP2">My plan</button>
+           <button class="btn" type="button" id="printW2">Wallet cards</button></p>
+        <p class="disclaimer">Printing with full guidance includes your notes and source links. Wallet cards print two copies of your key contacts and meeting places, sized to cut out. Print the disruption log from its tab.</p>
       </div>
       <div class="card">
         <h2 style="margin-top:0;font-size:1.1rem">Privacy</h2>
@@ -279,13 +313,14 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
 
 <footer>
   <div class="wrap">
-    Based on the <a href="https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" target="_blank" rel="noopener">Digital Disruption Checklist</a> and <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" target="_blank" rel="noopener">Preparing for a digital disruption (ITSAP.10.009)</a> from the Canadian Centre for Cyber Security. Guidance last verified 18 December 2026. This is general information, not professional advice. <span style="display:block;margin-top:6px">Simple actions taken today can help your household remain safe, informed and resilient during a digital disruption.</span>
+    Based on the <a href="https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" target="_blank" rel="noopener">Digital Disruption Checklist</a> and <a href="https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" target="_blank" rel="noopener">Preparing for a digital disruption (ITSAP.10.009)</a> from the Canadian Centre for Cyber Security. Content last verified 25 December 2026. Also available from the Cyber Centre: the <a href="https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist" target="_blank" rel="noopener">web version of the checklist</a> and the <a href="https://www.cyber.gc.ca/fr/orientation/liste-verification-cas-perturbation-numerique" target="_blank" rel="noopener">French version</a>. This is general information, not professional advice. <span style="display:block;margin-top:6px">Simple actions taken today can help your household remain safe, informed and resilient during a digital disruption.</span>
   </div>
 </footer>
+<div id="walletCard" class="print-only" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ---------- Sources (all checked on 2026-12-18) ---------- */
+/* ---------- Sources (checked 2026-12-18; re-checked 2026-12-25) ---------- */
 const SOURCES = {
   ddc:   { t: "Digital Disruption Checklist (PDF), Government of Canada / Canadian Centre for Cyber Security", u: "https://www.cyber.gc.ca/sites/default/files/digital-disruption-checklist.pdf" },
   dd:    { t: "Preparing for a digital disruption (ITSAP.10.009)", u: "https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009" },
@@ -307,7 +342,15 @@ const SOURCES = {
   kit:   { t: "Emergency kits (Canada.ca / Get Prepared)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/emergency-kits.html" },
   prep:  { t: "Emergency preparedness (Canada.ca)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness.html" },
   spam:  { t: "Reporting spam text messages to 7726 (Get Cyber Safe)", u: "https://getcybersafe.gc.ca/en/blogs/reporting-spam-text-messages-7726" },
-  alert: { t: "Alert Ready: emergency alerting system (Canada.ca)", u: "https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/alert-ready-emergency-system.html" }
+  alert: { t: "Alert Ready: emergency alerting system (Canada.ca)", u: "https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/alert-ready-emergency-system.html" },
+  ddcw:  { t: "Digital disruption checklist (web version), Canadian Centre for Cyber Security", u: "https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist" },
+  mkplan:{ t: "Make an emergency plan (Canada.ca / Get Prepared)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/make-plan.html" },
+  outage:{ t: "Power outages: how to prepare (Canada.ca / Get Prepared)", u: "https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/hazards-emergencies/power-outages/how-prepare.html" },
+  telecom:{ t: "Create an emergency telecommunications plan (Innovation, Science and Economic Development Canada)", u: "https://ised-isde.canada.ca/site/emergency-communications/en/create-emergency-telecommunications-plan" },
+  gmaps: { t: "Download areas and navigate offline in Google Maps (Google Maps Help)", u: "https://support.google.com/maps/answer/6291838?hl=en" },
+  amaps: { t: "How to download maps to use offline on your iPhone (Apple Support)", u: "https://support.apple.com/en-us/HT213829" },
+  bitlk: { t: "BitLocker Drive Encryption (Microsoft Support)", u: "https://support.microsoft.com/en-us/windows/Security/encryption/bitlocker-drive-encryption" },
+  macenc:{ t: "Protect your Mac information with encryption (Mac User Guide)", u: "https://support.apple.com/guide/mac-help/mh40593" }
 };
 
 /* ---------- Checklist ----------
@@ -371,7 +414,7 @@ const SECTIONS = [
     id: "tech4", text: "Turn on automatic updates for computers, phones and other connected devices.",
     why: "Updates close the security holes attackers use. Automatic updates protect you as soon as a fix is released, without you having to remember.",
     how: [
-      "<b>Windows:</b> Settings → Windows Update. <b>macOS:</b> System Settings → General → Software Update → Automatic updates. <b>iPhone/iPad:</b> Settings → General → Software Update → Automatic Updates. <b>Android:</b> Settings → System (or Software update). Menu names vary by version and manufacturer.",
+      "<b>Windows 11:</b> Settings → Windows Update (Windows 10: Settings → Update &amp; Security → Windows Update). <b>macOS:</b> System Settings → General → Software Update → Automatic updates. <b>iPhone/iPad:</b> Settings → General → Software Update → Automatic Updates. <b>Android:</b> Settings → System (or Software update). Menu names vary by version and manufacturer.",
       "Turn on automatic updates for apps in the App Store or Google Play as well.",
       "Don't forget connected devices: your <b>router</b>, cameras, voice assistants, smart locks, thermostats and appliances. Update their firmware and, where possible, enable auto-update.",
       "On home devices, <b>change default passwords</b>, turn on MFA where available, and disable remote or Wi-Fi access the device doesn't need (Cyber Centre, ITSAP.10.009).",
@@ -404,16 +447,16 @@ const SECTIONS = [
     why: "A drive that stays unplugged can't be reached by ransomware or an attacker on your network. Encryption means a lost or stolen drive doesn't expose your information.",
     how: [
       "Use a dedicated external drive or USB key for this backup.",
-      "Encrypt it. Examples: <b>BitLocker To Go</b> (Windows Pro, Enterprise and Education editions), or on a Mac, Finder → right-click the drive → <i>Encrypt</i> (or Disk Utility). Many backup programs can also encrypt their backup files.",
+      "Encrypt it. <b>Windows Pro, Enterprise or Education:</b> type <i>BitLocker</i> in Start → <i>Manage BitLocker</i> → under <i>Removable data drives – BitLocker To Go</i>, choose <i>Turn on BitLocker</i>, then save the recovery key. BitLocker is not available on Windows Home; there, use backup software that encrypts its backups. <b>Mac:</b> in the Finder sidebar, Control-click the drive → <i>Encrypt</i> → set a password → <i>Encrypt Disk</i>. This converts the drive to APFS, which older Macs that predate APFS can't read.",
       "Copy your important files, check that they open, then <b>disconnect the drive</b>. Plug it in only to update the backup.",
       "Store it somewhere safe, ideally away from your computer (fire or flood shouldn't destroy both).",
-      "Record the drive's encryption passphrase securely and separately. Without it the backup is unreadable, including to you."
+      "Record the drive's encryption password and any recovery key securely and separately. Without them the backup is unreadable, including to you."
     ],
     tips: [
       "Refresh this backup on a schedule, for example whenever you do your full backup.",
       "Wipe or destroy old drives properly before you discard them."
     ],
-    src: ["bak", "dd"]
+    src: ["bak", "dd", "bitlk", "macenc"]
   },
   {
     id: "tech7", text: "Keep security features such as MFA, encryption and device locks enabled during a disruption.",
@@ -500,43 +543,56 @@ const SECTIONS = [
       "Also arrange how relatives elsewhere can check in on you, for example through a remote meeting spot, courier mail or other services that are still available.",
       "Record this person in the <b>My Plan</b> tab."
     ],
-    tips: ["Choose a backup out-of-area contact in case the first one can't be reached."],
-    src: ["dd", "ddc"]
+    tips: [
+      "Choose a backup out-of-area contact in case the first one can't be reached.",
+      "Collect several ways to reach each person: home, work and mobile numbers, email and social media (ISED Canada's emergency telecommunications guidance)."
+    ],
+    src: ["dd", "telecom", "mkplan", "ddc"]
   },
   {
     id: "plan2", text: "Write down important phone numbers.",
     why: "Most people no longer know phone numbers by heart. If a phone is dead, lost or locked, the contacts inside it are gone too.",
     how: [
       "List household members, your out-of-area contact, neighbours, doctors, pharmacy, schools or daycare, workplaces, utilities, bank, insurer, landlord, veterinarian, and your local police non-emergency line.",
-      "Keep one copy at home with your records, one in your emergency kit, and a wallet-sized copy for each person.",
-      "Use the <b>My Plan</b> tab to fill this in and print it."
+      "Include <b>local emergency service numbers</b> (police, fire, hospitals) in case 911 is unavailable.",
+      "Store your emergency contacts in your phone too, for example as an \"In Case of Emergency\" group, but don't rely on the phone alone.",
+      "Keep paper copies in your emergency kit, on the fridge, in each wallet or purse, and in children's backpacks.",
+      "Use the <b>My Plan</b> tab to fill this in, and print the <b>wallet card</b>."
     ],
-    tips: ["In an emergency, call 911."],
-    src: ["dd", "ddc"]
+    tips: [
+      "In an emergency, call 911.",
+      "Teach children their basic contact information and whom to call for help."
+    ],
+    src: ["dd", "telecom", "mkplan", "ddc"]
   },
   {
     id: "plan3", text: "Agree on meeting locations if phones or Internet services are unavailable.",
     why: "Without phones, a pre-agreed place is the only reliable way to regroup.",
     how: [
-      "Pick places that are <b>easy to reach</b> for everyone: one near home, and one outside your neighbourhood in case you can't get home.",
-      "Know your children's school or daycare emergency pick-up arrangements.",
+      "Pick places that are <b>easy to reach</b> for everyone: one near home, and one outside your neighbourhood in case you can't get home. Canada.ca suggests places such as a community centre, library or school.",
+      "Learn your children's school or daycare emergency policies, and name a <b>designated person</b> to pick them up if you can't.",
+      "Also agree on a <b>virtual</b> meeting place for when some services still work, such as a group chat, social media page or a voicemail box where everyone leaves status updates.",
       "Walk or drive the route to each place at least once, and save it in your offline maps.",
       "Write both places in the <b>My Plan</b> tab."
     ],
-    tips: [],
-    src: ["dd", "ddc"]
+    tips: [
+      "Go to a meeting place only when it's safe to do so.",
+      "If you have pets, identify kennels or friends' homes where they could stay."
+    ],
+    src: ["dd", "mkplan", "telecom", "ddc"]
   },
   {
     id: "plan4", text: "Establish regular check-in times for family members during a disruption.",
     why: "When networks are congested, constant retries make things worse. Agreed times mean everyone tries at once and nobody worries in between.",
     how: [
       "Agree on <b>scheduled times to retry calls</b> or messages (for example, at the top of every hour or three times a day).",
+      "<b>Text, email or social media when you can.</b> Canada.ca notes they use less bandwidth than voice calls and may work when phone service is disrupted. If you must call, keep it brief and share only vital information.",
       "Keep messages short. Say where you are, whether you're safe and your next check-in.",
       "If you can't reach each other, check in through the out-of-area contact.",
       "Record the times in the <b>My Plan</b> tab."
     ],
-    tips: [],
-    src: ["dd", "ddc"]
+    tips: ["Save phone battery between check-ins: turn on power-saving mode and limit use if you can't recharge."],
+    src: ["dd", "mkplan", "outage", "ddc"]
   },
   {
     id: "plan5", text: "Discuss backup arrangements for anyone who relies on:",
@@ -549,10 +605,13 @@ const SECTIONS = [
       "<b>Accessibility technologies:</b> plan low-tech backups for technology-based mobility or communication aids (for example, a printed communication board or a manual wheelchair).",
       "<b>Home care:</b> ask the agency what its contingency plan is and agree on who checks in if visits can't happen.",
       "Plan for <b>online benefits or claims</b> too: know how to reach those programs by phone or in person.",
-      "Keep at least <b>a couple of weeks</b> of medication on hand if possible, and a printed list of medication names, doses and directions."
+      "Keep at least <b>a couple of weeks</b> of medication on hand if possible, and a printed list of medication names, doses and directions.",
+      "If someone lives alone, arrange for a friend or neighbour to check on them or help them evacuate.",
+      "If anyone is enrolled in a <b>medical alert</b> program, confirm it still works during a power or Internet outage.",
+      "Keep a list of nearby facilities that provide life-sustaining equipment or treatment, and plan an evacuation route that doesn't use elevators. Apartment residents who may need help evacuating should tell property management."
     ],
     tips: ["Record these arrangements in the My Plan tab."],
-    src: ["dd", "kit", "ddc"]
+    src: ["dd", "outage", "mkplan", "kit", "ddc"]
   }
   ]
 },
@@ -569,8 +628,11 @@ const SECTIONS = [
       "The Cyber Centre's guidance also suggests: locations of <b>nearby hospitals, police stations and shelters</b>; <b>service account numbers</b>; <b>medication names, doses and directions</b>; and a <b>paper calendar</b> for appointments.",
       "Use the My Plan tab to print a contact sheet, and add a printed local map with your meeting places marked."
     ],
-    tips: ["Canada's emergency-kit guidance also recommends copies of birth certificates, wills, passports and insurance policies, plus your emergency plan."],
-    src: ["dd", "kit", "ddc"]
+    tips: [
+      "Canada's emergency-kit guidance also recommends copies of birth certificates, wills, passports and insurance policies, plus your emergency plan.",
+      "Canada.ca also suggests keeping recent pictures of household members with your documents."
+    ],
+    src: ["dd", "kit", "mkplan", "ddc"]
   },
   {
     id: "rec2", text: "Store records in a safe and accessible location.",
@@ -606,13 +668,14 @@ const SECTIONS = [
     how: [
       "List your <b>municipality</b> and <b>provincial or territorial emergency management</b> websites and social accounts.",
       "Know that Canada's <b>Alert Ready</b> system sends emergency alerts to compatible phones, TV and radio.",
+      "Download your local emergency apps and sign up for text and email alerts about weather, road closures and local emergencies.",
       "Note your <b>electricity, gas, water, Internet and phone providers'</b> official outage pages and phone numbers.",
       "For your bank, use the number on the <b>back of your card</b> or on printed statements.",
       "Add your local <b>public health</b> authority, and a local <b>radio station</b> you can hear on a battery or crank radio.",
       "Write the list in the <b>My Plan</b> tab and print it."
     ],
     tips: [],
-    src: ["dd", "alert", "ddc"]
+    src: ["dd", "alert", "telecom", "ddc"]
   },
   {
     id: "scam2", text: "Save key websites and phone numbers for quick access.",
@@ -713,13 +776,17 @@ const SECTIONS = [
     id: "test2", text: "Download and test offline maps.",
     why: "Navigation apps usually need data. Offline maps let you find hospitals, shelters and meeting places without a signal.",
     how: [
-      "In your maps app, download the area around home, work, school and your meeting places (for example: Google Maps → profile picture → Offline maps; Apple Maps → profile → Offline Maps).",
-      "Turn on airplane mode and confirm you can still search and see the map.",
-      "Downloaded maps need periodic updates, so check them when you review your plan.",
+      "Download the area around home, work, school, your meeting places and your route to the out-of-area contact.",
+      "<b>Google Maps:</b> tap your profile picture or initial → <i>Offline maps</i> → <i>Select your own map</i> → <i>Download</i>.",
+      "<b>Apple Maps</b> (iOS 17 or later): tap your picture or initials next to the search field → <i>Offline Maps</i> → <i>Add</i> → choose the area → <i>Download</i>.",
+      "Turn on airplane mode and confirm you can still search, see the map and get directions.",
       "Keep a <b>paper map</b> with your meeting places marked as a final backup."
     ],
-    tips: [],
-    src: ["dd", "ddc"]
+    tips: [
+      "<b>Google Maps</b> offline areas <b>expire</b>. With auto-update on, the app tries to refresh an area on Wi-Fi when it is within 15 days of expiring; otherwise update it yourself from the Offline maps list. Offline, Google Maps gives <b>driving directions only</b> (no transit, cycling or walking directions, and no traffic), and the whole route must be inside the downloaded area.",
+      "<b>Apple Maps</b> keeps offline maps updated automatically by default, and offline it supports driving, walking, cycling and transit directions. Offline maps don't sync between devices, so download them on each phone."
+    ],
+    src: ["dd", "gmaps", "amaps", "ddc"]
   },
   {
     id: "test3", text: "Test alternative communication methods.",
@@ -728,10 +795,11 @@ const SECTIONS = [
       "Do a practice run: each household member contacts the <b>out-of-area contact</b>, who relays a message to the others.",
       "Practise the <b>safe word</b> and call-back routine.",
       "Check your <b>battery or crank radio</b> works and that you know which local station carries emergency news.",
-      "If you rely on a corded home phone, check whether it works when the power is off. Many home phone services run through a modem that needs power."
+      "Check your home phone. Corded phones may work during power outages, but most cordless phones need power. Ask your provider what kind of service you have, and whether it has a battery backup that needs a spare battery.",
+      "Set up a <b>virtual meeting place</b> (a group chat, social page or voicemail box) and test that everyone can leave and read updates."
     ],
-    tips: [],
-    src: ["dd", "kit", "ddc"]
+    tips: ["Some hand-crank radios can also charge phones. Check the manual first."],
+    src: ["dd", "telecom", "kit", "ddc"]
   },
   {
     id: "test4", text: "Test backup power sources and charging options.",
@@ -739,11 +807,18 @@ const SECTIONS = [
     how: [
       "Keep <b>essential devices and power banks charged</b>, and generators fuelled.",
       "Measure how many phone charges each power bank actually gives.",
-      "Check car chargers, solar chargers and spare batteries for flashlights and radios.",
-      "During a long outage, <b>save battery</b>: lower screen brightness, close apps, and use low-power mode."
+      "Have at least one charger that doesn't need a wall outlet, such as a car, solar or hand-crank charger, and spare batteries for flashlights and radios.",
+      "During a long outage, <b>save battery</b>: lower screen brightness, close apps, and use low-power mode.",
+      "Identify friends, family or community members who could give you a backup place to charge. Public charging stations may be offline or crowded.",
+      "If you have a generator, follow the manufacturer's instructions and test it before you need it."
     ],
-    tips: ["Never run a generator, barbecue or fuel-burning heater indoors or in a garage. Carbon monoxide can kill."],
-    src: ["dd", "ddc"]
+    tips: [
+      "<b>Carbon monoxide can kill.</b> Run portable fuel-burning generators <b>at least 6 m (20 ft)</b> from any home or building, with exhaust pointed away from windows and doors. Never use barbecues, camping stoves or other outdoor fuel-burning equipment indoors, or in a garage, shed, crawlspace or basement, even with doors and windows open. Don't idle a car in a garage, even with the door open.",
+      "Battery- or solar-powered portable \"generators\" (power stations) don't produce carbon monoxide.",
+      "Never plug a generator into a wall outlet. A backup generator may only connect to your home's wiring through an approved transfer panel and switch installed by a qualified electrician.",
+      "Have working carbon monoxide and smoke alarms with battery backup."
+    ],
+    src: ["dd", "outage", "telecom", "ddc"]
   },
   {
     id: "test5", text: "Ensure smart-home systems can be operated manually.",
@@ -761,11 +836,11 @@ const SECTIONS = [
     why: "Households, devices and threats change. A plan is only useful if it reflects today.",
     how: [
       "After each test, update the plan with what you learned: what worked, and what didn't.",
-      "Set a recurring review date (use the Review panel at the top of this app).",
+      "Set a recurring review date (use the Review panel at the top of this app). ISED Canada recommends testing your plan and equipment <b>at least once a year</b>, for example during Emergency Preparedness Week, with a mock drill if you can.",
       "Review after major changes: a new device, a new home, a new family member, or new medical needs."
     ],
     tips: [],
-    src: ["dd", "ddc"]
+    src: ["dd", "telecom", "ddc"]
   }
   ]
 },
@@ -780,7 +855,8 @@ const SECTIONS = [
       "Stay cautious. Restored services may be slower or less reliable at first.",
       "Install updates only through official channels.",
       "Factory-reset a device <b>only if it may be compromised</b>, then restore it from a recent backup.",
-      "Keep MFA, encryption and screen locks on."
+      "Keep MFA, encryption and screen locks on.",
+      "Use your disruption log (the <b>Disruption log</b> tab) to reconcile documents you changed, messages you sent and transactions you made while offline, so nothing is duplicated or lost."
     ],
     tips: [],
     src: ["dd", "ddc"]
@@ -869,8 +945,11 @@ const SECTIONS = [
       "Keep the kit in an easy-to-carry bag or bin that everyone knows about.",
       "Replace items that can expire, such as food, water, batteries and medication, <b>at least once a year</b>."
     ],
-    tips: ["Consider an emergency kit for your car as well."],
-    src: ["kit", "prep", "ddc"]
+    tips: [
+      "Consider an emergency kit for your car as well.",
+      "If the power is out, keep the fridge and freezer closed. A full freezer keeps food frozen for 24 to 48 hours if the door stays shut."
+    ],
+    src: ["kit", "outage", "prep", "ddc"]
   },
   {
     id: "kit2", text: "Prepare with family, neighbours and community members to strengthen resilience and support one another during emergencies.",
@@ -879,10 +958,11 @@ const SECTIONS = [
       "Share your plan with neighbours and swap contact numbers on paper.",
       "Identify neighbours who rely on medical devices, home care or technology, and agree on who will check on them.",
       "Find out about community plans, warming or cooling centres and shelters in your area.",
-      "Share skills and resources, such as a generator, radio or first-aid training."
+      "Share skills and resources, such as a generator, radio or first-aid training.",
+      "Make sure everyone in the household knows where the utility shut-offs (water valve, electrical panel, gas valve) and fire extinguishers are, and how they work. Follow local authorities' instructions on whether to turn utilities off."
     ],
     tips: [],
-    src: ["ddc", "dd", "prep"]
+    src: ["ddc", "dd", "mkplan", "prep"]
   }
   ]
 }
@@ -895,7 +975,18 @@ const DURING = [
   ["Be careful with money", "If a transaction freezes or shows an error, don't repeat it. Note the time and reference numbers and check later through official channels."],
   ["Keep security on", "Don't weaken protections to get online. Treat requests to lower your settings as suspicious. Avoid unknown USB drives and unverified software."],
   ["Keep notes of offline work", "Write down what you did offline so you can avoid duplicates and conflicting file versions when services return."],
-  ["Stay in touch on schedule", "Use your agreed check-in times and out-of-area contact. Keep messages short."]
+  ["Stay in touch on schedule", "Use your agreed check-in times and out-of-area contact. Text rather than call when you can, and keep messages short."]
+];
+
+/* If the power is out too (Canada.ca power outage guidance) */
+const DURING_POWER = [
+  "Keep the fridge and freezer closed. A full freezer keeps food frozen for 24 to 48 hours.",
+  "Use flashlights, not candles.",
+  "Turn the thermostat down to protect against a surge when power returns.",
+  "Run fuel-burning generators outdoors only, at least 6 m (20 ft) from buildings. Never use barbecues or camp stoves indoors.",
+  "If a carbon monoxide alarm sounds: get everyone out to fresh air, call 911 from outside, and don't go back in until a professional says it's safe.",
+  "Limit phone use and turn on power-saving mode if you can't recharge.",
+  "Leave one light on inside and one outside so you know when power is back."
 ];
 
 /* Verified contacts */
@@ -951,7 +1042,8 @@ const DEFAULT_PLAN = () => ({
     { a: "Health and pharmacy apps", b: "", c: "" },
     { a: "Smart-home systems", b: "", c: "" }
   ],
-  care: "", official: "", storage: "", safeword: false
+  care: "", official: "", storage: "", safeword: false,
+  pickup: "", virtualMeet: "", pets: "", utilities: ""
 });
 function load() {
   try {
@@ -968,7 +1060,8 @@ function normalize(s) {
     notes: (s.notes && typeof s.notes === "object") ? s.notes : {},
     plan: Object.assign(d, (s.plan && typeof s.plan === "object") ? s.plan : {}),
     review: Object.assign({ last: "", months: 6 }, s.review || {}),
-    hideDone: !!s.hideDone
+    hideDone: !!s.hideDone,
+    log: Array.isArray(s.log) ? s.log : []
   };
   if (!Array.isArray(out.plan.numbers)) out.plan.numbers = d.numbers;
   if (!Array.isArray(out.plan.services)) out.plan.services = DEFAULT_PLAN().services;
@@ -977,10 +1070,12 @@ function normalize(s) {
 let state = load();
 let storageOK = true;
 let saveTimer = null;
+let dirty = false;
 function save(now) {
+  dirty = true;
   clearTimeout(saveTimer);
   const doSave = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; dirty = false; }
     catch (e) { storageOK = false; }
     $("#progsub").textContent = storageOK
       ? "Your progress is saved in this browser on this device."
@@ -1165,6 +1260,64 @@ function todayISO() {
 function renderDuring() {
   const h = $("#during");
   DURING.forEach(([t, b]) => h.append(el("div", { class: "card" }, el("h3", { text: t }), el("p", { text: b }))));
+  const p = $("#duringPower");
+  DURING_POWER.forEach(t => p.append(el("li", { text: t })));
+}
+
+/* ---------- Disruption log ---------- */
+const LOG_TYPES = ["Payment or transfer", "Message sent", "Document changed", "Call made", "Other"];
+function nowLocal() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function renderLog() {
+  const host = $("#logTable"); host.textContent = "";
+  const tb = el("tbody");
+  state.log.forEach((r, idx) => {
+    const tr = el("tr");
+    const when = el("input", { type: "text", "aria-label": "When (row " + (idx + 1) + ")", placeholder: "YYYY-MM-DD HH:MM" });
+    when.value = r.when || ""; when.addEventListener("input", () => { r.when = when.value; save(); });
+    const sel = el("select", { "aria-label": "Type (row " + (idx + 1) + ")" });
+    LOG_TYPES.forEach(t => { const o = el("option", { value: t, text: t }); if (r.type === t) o.selected = true; sel.append(o); });
+    sel.addEventListener("change", () => { r.type = sel.value; save(); });
+    const what = el("input", { type: "text", "aria-label": "Details (row " + (idx + 1) + ")", placeholder: "Who, what, amount, file name…" });
+    what.value = r.what || ""; what.addEventListener("input", () => { r.what = what.value; save(); });
+    const ref = el("input", { type: "text", "aria-label": "Reference (row " + (idx + 1) + ")", placeholder: "Reference / confirmation no." });
+    ref.value = r.ref || ""; ref.addEventListener("input", () => { r.ref = ref.value; save(); });
+    const ok = el("input", { type: "checkbox", "aria-label": "Verified after services returned (row " + (idx + 1) + ")" });
+    ok.checked = !!r.ok; ok.addEventListener("change", () => { r.ok = ok.checked; save(); });
+    tr.append(el("td", null, when), el("td", null, sel), el("td", null, what), el("td", null, ref), el("td", { class: "c" }, ok),
+      el("td", { class: "x" }, el("button", { class: "iconbtn", type: "button", "aria-label": "Remove entry " + (idx + 1), text: "✕",
+        onclick: () => { state.log.splice(idx, 1); save(); renderLog(); } })));
+    tb.append(tr);
+  });
+  if (!state.log.length) tb.append(el("tr", { class: "no-print" }, el("td", { colspan: "6", class: "empty", text: "No entries yet. Add one whenever you make a payment, send an important message or change a document while services are disrupted." })));
+  // blank rows for printing a paper log
+  for (let i = 0; i < 12; i++) tb.append(el("tr", { class: "print-only-row" }, ...Array.from({ length: 5 }, (_, k) => el("td", { class: k === 4 ? "c" : null, text: k === 4 ? "☐" : "\u00a0" }))));
+  host.append(el("table", { class: "rows log" },
+    el("thead", null, el("tr", null, ["When", "Type", "Details", "Reference", "Verified"].map(h => el("th", { scope: "col", text: h })), el("th", { class: "x" }, el("span", { class: "sr", text: "Remove" })))), tb));
+}
+function addLog() {
+  state.log.push({ when: nowLocal(), type: LOG_TYPES[0], what: "", ref: "", ok: false });
+  save(); renderLog();
+  const ins = $$("#logTable tbody input[type=text]"); if (ins.length) ins[ins.length - 2].focus();
+}
+
+/* ---------- Wallet card ---------- */
+function buildWallet() {
+  const w = $("#walletCard"); w.textContent = "";
+  const P = state.plan;
+  const line = (label, val) => val && val.trim() ? el("div", null, el("b", { text: label + ": " }), val) : null;
+  const card = el("div", { class: "wcard" },
+    el("div", { class: "wtitle", text: "Household emergency contacts" }),
+    line("Out-of-area contact", [P.oac1Name, P.oac1Phone].filter(Boolean).join(" · ")),
+    line("Backup contact", [P.oac2Name, P.oac2Phone].filter(Boolean).join(" · ")),
+    line("Meet near home", P.meetNear), line("Meet outside area", P.meetFar),
+    line("Check-in times", P.checkin), line("Virtual meeting place", P.virtualMeet),
+    line("Child pick-up", P.pickup),
+    ...P.numbers.filter(r => (r.b || "").trim()).slice(0, 6).map(r => line(r.a || "Contact", r.b)),
+    el("div", { class: "wfoot", text: "Emergency 911 · Anti-Fraud Centre 1-888-495-8501 · Spam texts: forward to 7726" }));
+  w.append(card, card.cloneNode(true));
 }
 
 /* ---------- Contacts & sources ---------- */
@@ -1233,24 +1386,29 @@ function renderPlan() {
     fs("Meeting places and check-ins", "Choose places that are easy to reach, and agreed times to retry calls or messages.",
       el("div", { class: "grid2" }, field("Meeting place near home", "meetNear", { ph: "e.g. front steps of the library on Main St." }),
         field("Meeting place outside the neighbourhood", "meetFar", { ph: "e.g. a relative's home across town" })),
-      field("Check-in times", "checkin", { ph: "e.g. top of every hour, or 9 am / 1 pm / 7 pm" })),
+      field("Check-in times", "checkin", { ph: "e.g. top of every hour, or 9 am / 1 pm / 7 pm" }),
+      field("Virtual meeting place", "virtualMeet", { ph: "e.g. family group chat, or a relative's voicemail box for status updates" }),
+      field("Designated person to pick up children from school or daycare", "pickup")),
     fs("Important phone numbers", "Write these down: phones can die, get lost or lock you out.",
       rowsTable("numbers", ["Who", "Phone", "Notes"], ["Name or organization", "Number", "Hours, account (last 4 digits only)…"])),
     fs("Services we depend on", "From the Cyber Centre's guidance: list the services you rely on, how losing each would affect you, and a practical alternative.",
       rowsTable("services", ["Service", "If it stops working…", "Our backup"], ["Service", "Impact", "Alternative"])),
-    fs("Backup arrangements for people who rely on technology or care", "Medical devices, refrigerated medications, accessibility technologies, home care services, online benefits or claims.",
+    fs("Backup arrangements for people who rely on technology or care", "Medical devices, refrigerated medications, accessibility technologies, home care services, online benefits or claims. Medication names, doses and directions belong on your printed records; type them here only if you're comfortable storing them unencrypted on this device.",
       field("Who, what they rely on, and the backup arranged with their provider", "care", { area: true })),
     fs("Official sources we trust", "Municipal and provincial/territorial emergency management, utility outage pages, your bank's official number, public health, a local radio station.",
       field("Websites, phone numbers and radio stations", "official", { area: true })),
     fs("Where things are kept", null,
-      field("Location of printed records, emergency kit, cash, offline backup drive", "storage", { area: true, ph: "e.g. Kit and records box: hall closet, top shelf" })),
+      field("Location of printed records, emergency kit, cash, offline backup drive", "storage", { area: true, ph: "e.g. Kit and records box: hall closet, top shelf" }),
+      field("Utility shut-offs and fire extinguishers (water valve, electrical panel, gas valve)", "utilities", { area: true, ph: "e.g. Water valve: basement, beside the furnace" })),
+    fs("Pets", null,
+      field("Where pets can stay in an emergency (kennel, friends)", "pets")),
     fs("Family safe word", "Agree on it in person. Don't write it here or store it anywhere digital.",
       el("label", { class: "toggle" }, sw, " We have agreed on a family safe word and practised using it."))
   );
 }
 
 /* ---------- Tabs ---------- */
-const TABS = ["checklist", "during", "plan", "contacts", "data"];
+const TABS = ["checklist", "during", "plan", "log", "contacts", "data"];
 function showTab(name, push) {
   TABS.forEach(t => {
     const on = t === name;
@@ -1276,7 +1434,8 @@ TABS.forEach((t, i) => {
 /* ---------- Print ---------- */
 function doPrint(mode) {
   const prev = TABS.find(t => !$("#tab-" + t).hidden);
-  document.body.classList.remove("print-checklist", "print-details", "print-plan");
+  document.body.classList.remove("print-checklist", "print-details", "print-plan", "print-wallet", "print-log");
+  if (mode === "wallet") buildWallet();
   document.body.classList.add("print-" + mode);
   $$(".pdate").forEach(n => n.textContent = new Date().toLocaleDateString());
   const cleanup = () => { document.body.classList.remove("print-" + mode); showTab(prev, false); window.removeEventListener("afterprint", cleanup); };
@@ -1287,7 +1446,7 @@ function doPrint(mode) {
 /* ---------- Export / import / reset ---------- */
 function exportData() {
   save(true);
-  const blob = new Blob([JSON.stringify({ app: "ddc-companion", exported: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ app: "ddc-companion", version: 2, exported: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
   const a = el("a", { href: URL.createObjectURL(blob), download: "digital-disruption-plan-" + todayISO() + ".json" });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1306,7 +1465,7 @@ function importData(file) {
   r.readAsText(file);
 }
 function rerenderAll() {
-  renderChecklist(); renderPlan(); renderReview();
+  renderChecklist(); renderPlan(); renderReview(); renderLog();
   $("#hideDone").checked = state.hideDone;
 }
 
@@ -1329,18 +1488,27 @@ $("#printC2").addEventListener("click", () => doPrint("checklist"));
 $("#printD2").addEventListener("click", () => doPrint("details"));
 $("#printP2").addEventListener("click", () => doPrint("plan"));
 $("#printPlan").addEventListener("click", () => doPrint("plan"));
+$("#printWallet").addEventListener("click", () => doPrint("wallet"));
+$("#printW2").addEventListener("click", () => doPrint("wallet"));
+$("#printLog").addEventListener("click", () => doPrint("log"));
+$("#addLog").addEventListener("click", addLog);
 $("#exportBtn").addEventListener("click", exportData);
 $("#importBtn").addEventListener("click", () => $("#importFile").click());
 $("#importFile").addEventListener("change", e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ""; });
 $("#resetBtn").addEventListener("click", () => {
-  if (!confirm("Erase all checks, notes, plan entries and the review date from this browser? Export first if you want a copy.")) return;
+  if (!confirm("Erase all checks, notes, plan entries, log entries and the review date from this browser? Export first if you want a copy.")) return;
   state = normalize({}); save(true); rerenderAll(); toast("Everything was reset.");
 });
 $("#revint").addEventListener("change", e => { state.review.months = Number(e.target.value); save(); renderReview(); });
 $("#markrev").addEventListener("click", () => { state.review.last = todayISO(); save(true); renderReview(); toast("Review date saved."); });
-window.addEventListener("beforeunload", () => save(true));
+window.addEventListener("beforeunload", () => { if (dirty) save(true); });
+// keep several open tabs in step: when another tab saves, reload from storage
+window.addEventListener("storage", e => {
+  if (e.key !== KEY || dirty) return;
+  state = load(); rerenderAll();
+});
 
-renderChecklist(); renderDuring(); renderContacts(); renderPlan(); renderReview();
+renderChecklist(); renderDuring(); renderContacts(); renderPlan(); renderReview(); renderLog();
 $("#hideDone").checked = state.hideDone;
 const h = location.hash.slice(1);
 showTab(TABS.includes(h) ? h : "checklist", false);
